@@ -1,8 +1,7 @@
-version: '3.9'
 services:
   database:
     build: ./database
-    image: mongo:8.0
+    image: massage-project-mongo:latest
     container_name: mongo_db
     restart: unless-stopped
     ports:
@@ -28,13 +27,5 @@ services:
       - "5000:5000"
     depends_on:
       - database
-  frontend:
-    build: ./frontend
-    container_name: frontend
-    restart: unless-stopped
-    ports:
-      - "4200:80"
-    depends_on:
-      - backend
 volumes:
   mongo_data:

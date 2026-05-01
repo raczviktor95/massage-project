@@ -1,3 +1,4 @@
 # MongoDB 8.0 Dockerfile
 FROM mongo:8.0
-# No extra config needed for vanilla MongoDB
+
+COPY init.js /docker-entrypoint-initdb.d/init.js

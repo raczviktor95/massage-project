@@ -20,6 +20,7 @@ public sealed class JwtTokenService : IJwtTokenService
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id ?? string.Empty),
+            new(ClaimTypes.NameIdentifier, user.Id ?? string.Empty),
             new(JwtRegisteredClaimNames.Email, user.Email),
             new(ClaimTypes.Name, user.Username),
             new(ClaimTypes.Role, user.Role)

@@ -1,0 +1,51 @@
+<main class="page">
+  <div class="tool-layout">
+    <section>
+      <h1>Idősávok</h1>
+      <mat-card>
+        <mat-card-content>
+          <form class="vstack gap-3" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Dátum</mat-label>
+              <input matInput type="date" formControlName="date">
+            </mat-form-field>
+
+            <div class="row g-3">
+              <div class="col-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Mettől</mat-label>
+                  <input matInput type="time" formControlName="start">
+                </mat-form-field>
+              </div>
+              <div class="col-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Meddig</mat-label>
+                  <input matInput type="time" formControlName="end">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <button mat-flat-button color="primary" type="submit">
+              <span class="material-symbols-outlined">event_available</span>
+              Idősáv mentése
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <section>
+      <h2>Elérhetőségek</h2>
+      <mat-card *ngIf="!availabilities.length">
+        <mat-card-content class="text-secondary">Nincs rögzített idősáv.</mat-card-content>
+      </mat-card>
+
+      <mat-card class="availability-item" *ngFor="let item of availabilities">
+        <mat-card-content>
+          <strong>{{ item.startTime | date:'mediumDate' }}</strong>
+          <div>{{ item.startTime | date:'HH:mm' }} - {{ item.endTime | date:'HH:mm' }}</div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,173 @@
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.type-card {
+  min-height: 190px;
+}
+
+.calendar-panel {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 16px;
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.calendar-nav h2 {
+  margin: 0;
+  min-width: 220px;
+  text-align: center;
+  font-size: 1.2rem;
+  text-transform: capitalize;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.view-toggle .active {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #ecfdf3;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.calendar-weekdays {
+  margin-bottom: 8px;
+  color: #667085;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.calendar-day {
+  display: flex;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: #475467;
+  text-align: left;
+}
+
+.calendar-grid.week .calendar-day {
+  min-height: 132px;
+}
+
+.calendar-day.available {
+  border-color: #12b76a;
+  background: #ecfdf3;
+  color: #064e3b;
+  cursor: pointer;
+}
+
+.calendar-day.available:hover {
+  border-color: #039855;
+  background: #d1fadf;
+}
+
+.calendar-day.unavailable {
+  border-color: #e4e7ec;
+  background: #f2f4f7;
+  color: #98a2b3;
+  cursor: not-allowed;
+}
+
+.calendar-day.outside {
+  opacity: 0.45;
+}
+
+.day-number {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.calendar-day small {
+  font-size: 0.78rem;
+}
+
+.step-check {
+  font-size: 18px;
+  line-height: 1;
+}
+
+
+.time-picker h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+:host ::ng-deep .booking-stepper .mat-horizontal-stepper-header-container .mat-step-header {
+  pointer-events: none;
+  cursor: default;
+}
+
+:host ::ng-deep .booking-stepper .mat-step-icon,
+:host ::ng-deep .booking-stepper .mat-step-icon-state-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+}
+
+:host ::ng-deep .booking-stepper .mat-step-icon-content {
+  position: static;
+  transform: none;
+  line-height: 1;
+}
+
+.slot-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.summary-card {
+  max-width: 900px;
+}
+
+.auth-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.booking-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}

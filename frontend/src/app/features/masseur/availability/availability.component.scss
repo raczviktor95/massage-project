@@ -1,0 +1,15 @@
+.tool-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 20px;
+}
+
+.availability-item + .availability-item {
+  margin-top: 10px;
+}
+
+@media (max-width: 780px) {
+  .tool-layout {
+    grid-template-columns: 1fr;
+  }
+}

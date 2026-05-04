@@ -2,6 +2,7 @@ using MassageProject.Api.Contracts.Auth;
 using MassageProject.Api.Models;
 using MassageProject.Api.Security;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MongoDB.Driver;
 
 namespace MassageProject.Api.Controllers;
@@ -39,7 +40,7 @@ public sealed class AuthController : ControllerBase
             Username = normalizedUsername,
             Email = normalizedEmail,
             PasswordHash = _passwordHasher.Hash(request.Password),
-            Role = request.Role.Trim().ToLowerInvariant(),
+            Role = "customer",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };

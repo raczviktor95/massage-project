@@ -6,7 +6,15 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
+using MongoDB.Bson.Serialization.Conventions;
 using System.Text;
+
+var conventionPack = new ConventionPack
+{
+    new CamelCaseElementNameConvention(),
+    new IgnoreIfNullConvention(true)
+};
+ConventionRegistry.Register("CamelCase", conventionPack, _ => true);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -93,5 +101,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/", () => Results.Redirect("/swagger"));
+
+using (var scope = app.Services.CreateScope())
+{
+    var database = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+    await SeedData.EnsureDemoDataAsync(database);
+}
 
 app.Run();

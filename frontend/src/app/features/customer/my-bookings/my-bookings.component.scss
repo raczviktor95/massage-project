@@ -1,0 +1,30 @@
+.booking-card + .booking-card {
+  margin-top: 12px;
+}
+
+.booking-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-chip.confirmed {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.status-chip.cancelled {
+  background: #fef3f2;
+  color: #b42318;
+}

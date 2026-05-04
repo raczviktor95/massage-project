@@ -10,7 +10,7 @@
         "projectUniqueName": "C:\\Users\\raczv\\Desktop\\susu\\git\\massage-project\\backend\\MassageProject.Api.csproj",
         "projectName": "MassageProject.Api",
         "projectPath": "C:\\Users\\raczv\\Desktop\\susu\\git\\massage-project\\backend\\MassageProject.Api.csproj",
-        "packagesPath": "C:\\Users\\raczv\\Desktop\\susu\\git\\massage-project\\backend\\.dotnet-home\\.nuget\\packages\\",
+        "packagesPath": "C:\\Users\\raczv\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\raczv\\Desktop\\susu\\git\\massage-project\\backend\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -52,6 +52,10 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[8.0.0, )"
+            },
             "MongoDB.Driver": {
               "target": "Package",
               "version": "[2.29.0, )"

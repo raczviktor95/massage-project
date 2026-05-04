@@ -1,0 +1,167 @@
+<main class="page">
+  <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+    <div>
+      <h1>Foglalás</h1>
+      <p class="text-secondary mb-0">Válassz kezelést, napot, időpontot, majd erősítsd meg.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+  <mat-stepper class="booking-stepper" [selectedIndex]="selectedIndex" [linear]="false">
+    <ng-template matStepperIcon="done">
+      <span class="material-symbols-outlined step-check">check</span>
+    </ng-template>
+    <ng-template matStepperIcon="edit">
+      <span class="material-symbols-outlined step-check">check</span>
+    </ng-template>
+
+    <mat-step label="Masszőr">
+      <div class="type-grid mt-3">
+        <mat-card class="type-card" *ngFor="let masseur of masseurs">
+          <mat-card-header>
+            <mat-card-title>{{ masseur.firstName }} {{ masseur.lastName }}</mat-card-title>
+            <mat-card-subtitle>{{ masseur.email }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ masseur.phone }}</p>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-flat-button color="primary" type="button" (click)="selectMasseur(masseur)">Kiválaszt</button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+      <app-back-button (back)="backToMasseurs()"></app-back-button>
+    </mat-step>
+
+    <mat-step label="Masszázstípus">
+      <ng-container *ngIf="draft$ | async as draft">
+        <p class="text-secondary mt-3" *ngIf="selectedMasseur(draft) as masseur">
+          Választott masszőr: <strong>{{ masseur.firstName }} {{ masseur.lastName }}</strong>
+        </p>
+      </ng-container>
+      <div class="type-grid mt-3">
+        <mat-card class="type-card" *ngFor="let type of massageTypes">
+          <mat-card-header>
+            <mat-card-title>{{ type.name }}</mat-card-title>
+            <mat-card-subtitle>{{ type.durationMinutes }} perc</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ type.description }}</p>
+            <strong>{{ price(type.price) }}</strong>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-flat-button color="primary" type="button" (click)="selectMassageType(type)">Kiválaszt</button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+      <app-back-button (back)="backToMasseurs()"></app-back-button>
+    </mat-step>
+
+    <mat-step label="Időpont">
+      <ng-container *ngIf="draft$ | async as draft">
+        <ng-container *ngIf="slotGroups(draft.massageTypeId).length; else noSlots">
+          <div class="calendar-panel mt-3" *ngIf="!selectedDayKey">
+            <div class="calendar-toolbar">
+              <div class="calendar-nav">
+                <button mat-icon-button type="button" aria-label="Előző" (click)="previousCalendarPage()">
+                  <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <h2>{{ calendarTitle() }}</h2>
+                <button mat-icon-button type="button" aria-label="Következő" (click)="nextCalendarPage()">
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </div>
+              <div class="view-toggle">
+                <button mat-stroked-button type="button" [class.active]="calendarView === 'month'" (click)="setCalendarView('month')">Havi</button>
+                <button mat-stroked-button type="button" [class.active]="calendarView === 'week'" (click)="setCalendarView('week')">Heti</button>
+              </div>
+            </div>
+
+            <div class="calendar-weekdays">
+              <span>H</span>
+              <span>K</span>
+              <span>Sze</span>
+              <span>Cs</span>
+              <span>P</span>
+              <span>Szo</span>
+              <span>V</span>
+            </div>
+
+            <div class="calendar-grid" [class.week]="calendarView === 'week'">
+              <button
+                class="calendar-day"
+                type="button"
+                *ngFor="let day of calendarDays(draft.massageTypeId)"
+                [class.outside]="!day.inCurrentMonth"
+                [class.available]="day.hasSlots"
+                [class.unavailable]="!day.hasSlots"
+                [disabled]="!day.hasSlots"
+                (click)="selectDay(day)">
+                <span class="day-number">{{ day.dayNumber }}</span>
+                <small *ngIf="day.hasSlots">{{ day.slots.length }} időpont</small>
+                <small *ngIf="!day.hasSlots">Nincs</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="time-picker mt-3" *ngIf="selectedDayKey">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+              <h2>{{ selectedDayLabel(draft.massageTypeId) }}</h2>
+              <button mat-button type="button" (click)="backToDays()">Másik nap</button>
+            </div>
+            <div class="slot-list">
+              <button mat-stroked-button type="button" *ngFor="let slot of selectedDaySlots(draft.massageTypeId)" (click)="selectSlot(slot)">
+                {{ slot | date:'HH:mm' }}
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noSlots>
+          <p class="text-secondary mt-3">Nincs beférő szabad időpont.</p>
+        </ng-template>
+        <app-back-button (back)="backToTypes()"></app-back-button>
+      </ng-container>
+    </mat-step>
+
+    <mat-step label="Megerősítés">
+      <ng-container *ngIf="draft$ | async as draft">
+        <mat-card class="summary-card mt-3">
+          <mat-card-content>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="text-secondary small">Masszázs</div>
+                <strong>{{ findType(draft.massageTypeId)?.name || '-' }}</strong>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary small">Kezdés</div>
+                <strong>{{ draft.startTime | date:'yyyy. MM. dd. HH:mm' }}</strong>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary small">Vége</div>
+                <strong>{{ endTime(draft.startTime, draft.massageTypeId) | date:'yyyy. MM. dd. HH:mm' }}</strong>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="auth-actions mt-3" *ngIf="!(auth.session$ | async)">
+          <a mat-stroked-button routerLink="/login">Belépés</a>
+          <a mat-flat-button color="primary" routerLink="/register">Regisztráció</a>
+        </div>
+
+        <ng-container *ngIf="auth.session$ | async as session">
+          <div class="alert alert-warning mt-3" *ngIf="session.role !== 'customer'">
+            Foglalást ügyfél fiókkal lehet elküldeni.
+          </div>
+        </ng-container>
+
+        <div class="booking-actions">
+          <app-back-button (back)="backToTimes()"></app-back-button>
+          <button *ngIf="auth.session$ | async" mat-flat-button color="primary" type="button" (click)="submit()">Foglalás elküldése</button>
+        </div>
+      </ng-container>
+    </mat-step>
+  </mat-stepper>
+</main>

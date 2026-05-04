@@ -47,3 +47,11 @@ C:\Users\raczv\Desktop\susu\git\massage-project\backend\obj\Debug\net8.0\refint\
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\obj\Debug\net8.0\MassageProject.Api.pdb
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\obj\Debug\net8.0\MassageProject.Api.genruntimeconfig.cache
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\obj\Debug\net8.0\ref\MassageProject.Api.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll

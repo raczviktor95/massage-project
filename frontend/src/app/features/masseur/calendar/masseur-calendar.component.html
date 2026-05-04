@@ -1,0 +1,38 @@
+<main class="page">
+  <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+    <div>
+      <h1>Masszőr naptár</h1>
+      <p class="text-secondary mb-0">Foglalások összesítve.</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="load()">
+      <span class="material-symbols-outlined">refresh</span>
+      Frissítés
+    </button>
+  </div>
+
+  <mat-card *ngIf="!appointments.length">
+    <mat-card-content class="text-secondary">Nincs foglalás.</mat-card-content>
+  </mat-card>
+
+  <mat-card class="appointment-card" *ngFor="let appointment of appointments">
+    <mat-card-content>
+      <div class="appointment-grid">
+        <div>
+          <span class="status-chip" [class.confirmed]="appointment.status === 'confirmed'" [class.cancelled]="appointment.status === 'cancelled'">
+            {{ appointment.status }}
+          </span>
+          <strong class="ms-2">{{ massageTypeName(appointment.massageTypeId) }}</strong>
+          <div class="mt-2">{{ appointment.startTime | date:'medium' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
+          <div class="small text-secondary" *ngIf="appointment.expiresAtUtc">Lejár: {{ appointment.expiresAtUtc | date:'medium' }}</div>
+        </div>
+
+        <div class="actions">
+          <button mat-stroked-button color="primary" type="button" (click)="confirm(appointment.id)">Elfogad</button>
+          <button mat-stroked-button color="warn" type="button" (click)="reject(appointment.id)">Elutasít</button>
+          <input class="form-control form-control-sm" type="datetime-local" [(ngModel)]="moveValues[appointment.id]">
+          <button mat-stroked-button type="button" (click)="move(appointment.id)">Mozgat</button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</main>

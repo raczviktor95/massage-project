@@ -27,5 +27,13 @@ services:
       - "5000:5000"
     depends_on:
       - database
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
 volumes:
   mongo_data:

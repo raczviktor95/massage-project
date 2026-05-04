@@ -1,0 +1,40 @@
+<main class="page auth-page">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Regisztráció</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="vstack gap-3" [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>Név</mat-label>
+          <input matInput formControlName="username" autocomplete="name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Jelszó</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="new-password">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Jelszó újra</mat-label>
+          <input matInput type="password" formControlName="confirmPassword" autocomplete="new-password">
+        </mat-form-field>
+
+        <div class="text-danger small" aria-live="polite">{{ error }}</div>
+
+        <button mat-flat-button color="primary" type="submit">
+          <span class="material-symbols-outlined">person_add</span>
+          Regisztráció
+        </button>
+      </form>
+
+      <a mat-button routerLink="/login">Már van fiókom</a>
+    </mat-card-content>
+  </mat-card>
+</main>

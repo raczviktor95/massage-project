@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MassageProject.Api.Data;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MassageProject.Api.Models;
@@ -16,6 +17,7 @@ public sealed class MassageType : MongoDocument
     public int DurationMinutes { get; set; }
 
     [Range(typeof(decimal), "0", "999999")]
+    [BsonRepresentation(BsonType.Decimal128)]
     public decimal Price { get; set; }
 
     public bool Active { get; set; } = true;

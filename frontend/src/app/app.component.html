@@ -1,0 +1,30 @@
+<mat-toolbar class="app-toolbar">
+  <a class="brand" routerLink="/booking">
+    <span class="material-symbols-outlined">spa</span>
+    Masszázs Projekt
+  </a>
+
+  <nav class="nav-links">
+    <a mat-button routerLink="/booking">Foglalás</a>
+    <ng-container *ngIf="auth.session$ | async as session">
+      <a mat-button routerLink="/my-bookings" *ngIf="session.role === 'customer'">Foglalásaim</a>
+      <ng-container *ngIf="session.role === 'masseur'">
+        <a mat-button routerLink="/masseur/availability">Idősávok</a>
+        <a mat-button routerLink="/masseur/calendar">Masszőr naptár</a>
+      </ng-container>
+    </ng-container>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <ng-container *ngIf="auth.session$ | async as session; else guestActions">
+    <span class="session-label">{{ session.email }} ({{ session.role }})</span>
+    <button mat-stroked-button type="button" (click)="logout()">Kilépés</button>
+  </ng-container>
+
+  <ng-template #guestActions>
+    <a mat-stroked-button routerLink="/login">Belépés</a>
+  </ng-template>
+</mat-toolbar>
+
+<router-outlet></router-outlet>

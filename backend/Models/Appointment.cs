@@ -7,7 +7,6 @@ namespace MassageProject.Api.Models;
 [BsonCollection("appointment")]
 public sealed class Appointment : MongoDocument
 {
-    [Required]
     public string CustomerId { get; set; } = string.Empty;
 
     [Required]
@@ -22,6 +21,8 @@ public sealed class Appointment : MongoDocument
 
     [Required]
     public string Status { get; set; } = "pending";
+
+    public DateTime? ExpiresAtUtc { get; set; }
 
     public string? Notes { get; set; }
 }

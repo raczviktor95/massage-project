@@ -5554,6 +5554,7 @@ export {
   ErrorStateMatcher,
   MatRipple,
   MatRippleModule,
-  MatRippleLoader
+  MatRippleLoader,
+  _MatInternalFormField
 };
-//# sourceMappingURL=chunk-BZDFV5BH.js.map
+//# sourceMappingURL=chunk-3GXSKAH7.js.map

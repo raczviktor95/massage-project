@@ -1,16 +1,37 @@
 :root {
-  --surface-soft: #f6f8fb;
-  --ink: #1f2937;
-  --line: #d8dee8;
-  --brand: #0f766e;
+  --surface-soft: #ebdfce;
+  --surface: #f7f1e8;
+  --surface-raised: #fffaf3;
+  --surface-muted: #ede4d7;
+  --ink: #3f342d;
+  --muted: #7f6d62;
+  --line: #d4b2a7;
+  --brand: #7a8b62;
+  --brand-strong: #52623f;
+  --brand-soft: #e5ecd9;
+  --warning: #8a5d2b;
+  --warning-soft: #f3dfbd;
+  --danger: #8f4a3f;
+  --danger-soft: #ead0ca;
+}
+
+html {
+  min-height: 100%;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--surface-soft);
+  background:
+    linear-gradient(rgba(235, 223, 206, 0.56), rgba(235, 223, 206, 0.78)),
+    url('/assets/hatter.png') center center / cover fixed no-repeat,
+    var(--surface-soft);
   color: var(--ink);
   font-family: Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a {
+  color: var(--brand-strong);
 }
 
 h1 {
@@ -37,10 +58,10 @@ h2 {
 }
 
 .surface {
-  background: #fff;
+  background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 10px 24px rgba(31, 41, 55, 0.06);
+  box-shadow: 0 10px 24px rgba(85, 64, 49, 0.08);
 }
 
 .mat-mdc-form-field {
@@ -49,4 +70,164 @@ h2 {
 
 button .material-symbols-outlined {
   margin-right: 6px;
+}
+
+.text-secondary {
+  color: var(--muted) !important;
+}
+
+.text-danger {
+  color: var(--danger) !important;
+}
+
+.mat-mdc-card {
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--line);
+  border-radius: 8px !important;
+  box-shadow: 0 10px 24px rgba(85, 64, 49, 0.08) !important;
+  color: var(--ink);
+}
+
+.mat-mdc-card-subtitle {
+  color: var(--muted) !important;
+}
+
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background: var(--surface) !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-color: var(--line) !important;
+}
+
+.mat-mdc-input-element,
+.mat-mdc-floating-label {
+  color: var(--ink) !important;
+}
+
+.mat-mdc-button,
+.mat-mdc-stroked-button,
+.mat-mdc-outlined-button {
+  color: var(--ink) !important;
+}
+
+.mat-mdc-stroked-button,
+.mat-mdc-outlined-button {
+  border-color: var(--line) !important;
+  background: rgba(255, 250, 243, 0.68) !important;
+}
+
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button,
+.mat-mdc-fab,
+.mat-mdc-mini-fab {
+  background: var(--brand) !important;
+  color: #fffaf3 !important;
+}
+
+.mat-mdc-unelevated-button .material-symbols-outlined,
+.mat-mdc-raised-button .material-symbols-outlined {
+  color: #fffaf3 !important;
+}
+
+.mat-mdc-checkbox .mdc-checkbox__background {
+  border-color: var(--line) !important;
+}
+
+.mat-step-icon,
+.mat-step-icon-state-edit,
+.mat-step-icon-state-done,
+.mat-step-icon-selected {
+  background-color: var(--brand) !important;
+  color: var(--surface-raised) !important;
+}
+
+.mat-step-icon-content,
+.mat-step-icon .material-symbols-outlined {
+  color: var(--surface-raised) !important;
+}
+
+.mat-step-header .mat-step-icon-state-number:not(.mat-step-icon-selected) {
+  background-color: var(--surface-muted) !important;
+  color: var(--muted) !important;
+}
+
+.mat-stepper-horizontal-line {
+  border-top-color: var(--line) !important;
+}
+
+.mat-step-header,
+.mat-step-header:hover,
+.mat-step-header.cdk-focused,
+.mat-step-header.cdk-program-focused,
+.mat-step-header[aria-selected="true"] {
+  background: transparent !important;
+}
+
+.mat-step-header .mat-ripple-element {
+  display: none !important;
+}
+
+.mat-step-header .mat-step-label,
+.mat-step-header .mat-step-label.mat-step-label-active,
+.mat-step-header .mat-step-label.mat-step-label-selected {
+  color: var(--muted) !important;
+  font-weight: 500 !important;
+}
+
+.alert-danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.alert-warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+@media (max-width: 600px) {
+  body {
+    background:
+      linear-gradient(rgba(235, 223, 206, 0.7), rgba(235, 223, 206, 0.86)),
+      url('/assets/hatter.png') center top / cover scroll no-repeat,
+      var(--surface-soft);
+  }
+
+  h1 {
+    font-size: 1.65rem;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+  }
+
+  .page {
+    padding: 18px 12px 32px;
+  }
+
+  .mat-mdc-card-content {
+    padding: 14px !important;
+  }
+
+  .mat-mdc-card-header {
+    padding: 14px 14px 0 !important;
+  }
+
+  .mat-mdc-card-actions {
+    padding: 8px 14px 14px !important;
+  }
+
+  .page .mat-mdc-button-base:not(.mat-mdc-icon-button) {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  .row {
+    --bs-gutter-x: 0.75rem;
+  }
 }

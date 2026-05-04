@@ -8,6 +8,8 @@ namespace MassageProject.Api.Models;
 [BsonCollection("massagetypes")]
 public sealed class MassageType : MongoDocument
 {
+    public string MasseurId { get; set; } = string.Empty;
+
     [Required]
     public string Name { get; set; } = string.Empty;
 

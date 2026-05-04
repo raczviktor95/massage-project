@@ -1,0 +1,112 @@
+<main class="page">
+  <ng-container *ngIf="isAdmin(); else masseurSelection">
+  <div class="tool-layout">
+    <section>
+      <h1>Masszázstípusok</h1>
+      <mat-card>
+        <mat-card-content>
+          <form class="vstack gap-3" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Név</mat-label>
+              <input matInput formControlName="name">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Leírás</mat-label>
+              <textarea matInput rows="4" formControlName="description"></textarea>
+            </mat-form-field>
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Időtartam percben</mat-label>
+                  <input matInput type="number" min="1" max="480" formControlName="durationMinutes">
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Ár</mat-label>
+                  <input matInput type="number" min="0" max="999999" formControlName="price">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <mat-checkbox formControlName="active">Aktív</mat-checkbox>
+
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                <span class="material-symbols-outlined">{{ editingType ? 'save' : 'add' }}</span>
+                {{ editingType ? 'Módosítás mentése' : 'Új típus létrehozása' }}
+              </button>
+              <button mat-button type="button" *ngIf="editingType" (click)="resetForm()">Mégse</button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <section>
+      <h2>Rögzített típusok</h2>
+      <mat-card *ngIf="!massageTypes.length">
+        <mat-card-content class="text-secondary">Nincs rögzített masszázstípus.</mat-card-content>
+      </mat-card>
+
+      <mat-card class="type-item" *ngFor="let type of massageTypes" [class.inactive]="!type.active">
+        <mat-card-content>
+          <div class="type-content">
+            <div>
+              <div class="type-title">
+                <strong>{{ type.name }}</strong>
+                <span class="status-pill" *ngIf="!type.active">Inaktív</span>
+              </div>
+              <p>{{ type.description || 'Nincs leírás.' }}</p>
+              <div class="meta">{{ type.durationMinutes }} perc · {{ price(type.price) }}</div>
+            </div>
+            <div class="item-actions">
+              <button mat-stroked-button type="button" (click)="edit(type)">
+                <span class="material-symbols-outlined">edit</span>
+                Módosítás
+              </button>
+              <button mat-stroked-button color="warn" type="button" (click)="delete(type)">
+                <span class="material-symbols-outlined">delete</span>
+                Törlés
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+  </ng-container>
+
+  <ng-template #masseurSelection>
+    <section class="selection-panel">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+          <h1>Vállalt masszázstípusok</h1>
+          <p class="text-secondary mb-0">Jelöld be, mely kezeléseket vállalod. A foglalásnál csak ezekhez jelenhetsz meg.</p>
+        </div>
+        <button mat-flat-button color="primary" type="button" [disabled]="loading" (click)="saveSelection()">
+          <span class="material-symbols-outlined">save</span>
+          Mentés
+        </button>
+      </div>
+
+      <mat-card *ngIf="!massageTypes.length">
+        <mat-card-content class="text-secondary">Nincs aktív masszázstípus, amit választhatnál.</mat-card-content>
+      </mat-card>
+
+      <div class="selection-grid">
+        <mat-card class="type-item" *ngFor="let type of massageTypes">
+          <mat-card-content>
+            <mat-checkbox [checked]="isSelected(type)" (change)="toggleType(type, $event.checked)">
+              <strong>{{ type.name }}</strong>
+            </mat-checkbox>
+            <p>{{ type.description || 'Nincs leírás.' }}</p>
+            <div class="meta">{{ type.durationMinutes }} perc · {{ price(type.price) }}</div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </section>
+  </ng-template>
+</main>

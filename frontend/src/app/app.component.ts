@@ -19,6 +19,6 @@ export class AppComponent {
 
   logout(): void {
     this.auth.logout();
-    void this.router.navigateByUrl('/booking');
+    void this.router.navigateByUrl('/');
   }
 }

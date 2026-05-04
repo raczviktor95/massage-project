@@ -1,0 +1,58 @@
+<main class="home-page">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Nyugodt masszázs, egyszerű foglalás</span>
+      <h1>Masszázshome</h1>
+      <p>Válassz kezelést, szabad időpontot és masszőrt pár lépésben. A foglalás elküldése után a masszőr visszaigazolja az időpontot.</p>
+      <div class="hero-actions">
+        <a mat-flat-button color="primary" routerLink="/booking" *ngIf="canBook()">
+          <span class="material-symbols-outlined">event_available</span>
+          Időpont foglalása
+        </a>
+        <a mat-stroked-button routerLink="/login" *ngIf="!isLoggedIn()">Belépés</a>
+      </div>
+    </div>
+
+    <div class="hero-panel" aria-hidden="true">
+      <span class="material-symbols-outlined">spa</span>
+      <strong>Regeneráció</strong>
+      <small>relax · sport · hátmasszázs</small>
+    </div>
+  </section>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+  <section class="section" *ngIf="massageTypes.length">
+    <div class="section-heading">
+      <h2>Kezelések</h2>
+      <p class="text-secondary">Az elérhető masszázstípusok.</p>
+    </div>
+
+    <div class="card-grid">
+      <mat-card class="treatment-card" *ngFor="let type of massageTypes">
+        <mat-card-content>
+          <h3>{{ type.name }}</h3>
+          <p>{{ type.description }}</p>
+          <strong>{{ type.durationMinutes }} perc · {{ price(type.price) }}</strong>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="masseurs.length">
+    <div class="section-heading">
+      <h2>Masszőreink</h2>
+      <p class="text-secondary">Ismerd meg, kihez foglalhatsz időpontot.</p>
+    </div>
+
+    <div class="card-grid">
+      <mat-card class="person-card" *ngFor="let masseur of masseurs">
+        <mat-card-content>
+          <div class="avatar">{{ masseur.firstName.charAt(0) }}{{ masseur.lastName.charAt(0) }}</div>
+          <h3>{{ masseur.firstName }} {{ masseur.lastName }}</h3>
+          <p>{{ masseur.description || 'A masszőr hamarosan feltölti a bemutatkozását.' }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+</main>

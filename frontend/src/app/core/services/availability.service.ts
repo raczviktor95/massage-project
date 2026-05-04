@@ -11,7 +11,19 @@ export class AvailabilityService {
     return this.api.get<Availability[]>('/availability');
   }
 
+  listMine(): Observable<Availability[]> {
+    return this.api.get<Availability[]>('/availability/mine');
+  }
+
   create(startTime: string, endTime: string): Observable<Availability> {
     return this.api.post<Availability>('/availability', { startTime, endTime });
+  }
+
+  update(id: string, startTime: string, endTime: string): Observable<void> {
+    return this.api.put<void>(`/availability/${id}`, { startTime, endTime });
+  }
+
+  delete(id: string): Observable<void> {
+    return this.api.delete<void>(`/availability/${id}`);
   }
 }

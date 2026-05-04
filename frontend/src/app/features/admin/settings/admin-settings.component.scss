@@ -1,0 +1,9 @@
+.admin-layout {
+  max-width: 720px;
+}
+
+@media (max-width: 600px) {
+  .admin-layout {
+    max-width: none;
+  }
+}

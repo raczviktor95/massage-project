@@ -8,8 +8,41 @@
   margin-top: 10px;
 }
 
+.form-actions,
+.item-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.availability-content {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-actions {
+  justify-content: flex-end;
+}
+
 @media (max-width: 780px) {
   .tool-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .availability-content {
+    flex-direction: column;
+  }
+
+  .item-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-actions,
+  .item-actions {
+    display: grid;
     grid-template-columns: 1fr;
   }
 }

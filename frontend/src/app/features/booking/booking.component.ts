@@ -57,6 +57,11 @@ export class BookingComponent implements OnInit {
   readonly draft$ = this.bookingDraft.draft$;
 
   ngOnInit(): void {
+    this.bookingDraft.reset();
+    this.selectedIndex = 0;
+    this.selectedDayKey = '';
+    this.calendarCursor = new Date();
+
     forkJoin({
       types: this.catalog.massageTypes$,
       masseurs: this.catalog.masseurs$,
@@ -66,29 +71,32 @@ export class BookingComponent implements OnInit {
         this.massageTypes = types;
         this.masseurs = masseurs;
         this.availabilities = availabilities;
-        this.selectedIndex = Math.max((this.bookingDraft.draft.step || 1) - 1, 0);
-        this.selectedDayKey = this.bookingDraft.draft.startTime
-          ? this.dayKey(new Date(this.bookingDraft.draft.startTime))
-          : '';
-        this.calendarCursor = this.bookingDraft.draft.startTime
-          ? new Date(this.bookingDraft.draft.startTime)
-          : new Date();
       },
       error: (error) => this.error = error.message || 'Nem sikerült betölteni a foglalási adatokat.'
     });
   }
 
   selectMasseur(masseur: Masseur): void {
-    this.selectedDayKey = '';
-    this.bookingDraft.patch({ masseurUserId: masseur.userId, massageTypeId: undefined, startTime: undefined, step: 2 });
-    this.selectedIndex = 1;
+    const type = this.matchingTypeForMasseur(this.bookingDraft.draft, masseur);
+    if (!masseur.userId || !type) {
+      this.snackBar.open('Ehhez az időponthoz ez a masszőr nem választható.', 'OK', { duration: 3500 });
+      return;
+    }
+
+    this.bookingDraft.patch({ masseurUserId: masseur.userId, massageTypeId: type.id, step: 4 });
+    this.selectedIndex = 3;
   }
 
   selectMassageType(type: MassageType): void {
     this.selectedDayKey = '';
     this.calendarCursor = new Date();
-    this.bookingDraft.patch({ massageTypeId: type.id, startTime: undefined, step: 3 });
-    this.selectedIndex = 2;
+    this.bookingDraft.patch({
+      massageTypeId: type.id,
+      startTime: undefined,
+      masseurUserId: undefined,
+      step: 2
+    });
+    this.selectedIndex = 1;
   }
 
   selectDay(day: CalendarDay): void {
@@ -102,26 +110,30 @@ export class BookingComponent implements OnInit {
   }
 
   selectSlot(slot: Date): void {
-    this.bookingDraft.patch({ startTime: slot.toISOString(), step: 4 });
-    this.selectedIndex = 3;
-  }
-
-  backToMasseurs(): void {
-    this.selectedDayKey = '';
-    this.bookingDraft.patch({ massageTypeId: undefined, startTime: undefined, step: 1 });
-    this.selectedIndex = 0;
+    this.bookingDraft.patch({ startTime: slot.toISOString(), masseurUserId: undefined, step: 3 });
+    this.selectedIndex = 2;
   }
 
   backToTypes(): void {
     this.selectedDayKey = '';
-    this.bookingDraft.patch({ startTime: undefined, step: 2 });
+    this.bookingDraft.patch({
+      massageTypeId: undefined,
+      startTime: undefined,
+      masseurUserId: undefined,
+      step: 1
+    });
+    this.selectedIndex = 0;
+  }
+
+  backToTimes(): void {
+    this.bookingDraft.patch({ masseurUserId: undefined, step: 2 });
     this.selectedIndex = 1;
   }
 
   backToDays(): void {
     this.selectedDayKey = '';
-    this.bookingDraft.patch({ startTime: undefined, step: 3 });
-    this.selectedIndex = 2;
+    this.bookingDraft.patch({ startTime: undefined, masseurUserId: undefined, step: 2 });
+    this.selectedIndex = 1;
   }
 
   setCalendarView(view: 'month' | 'week'): void {
@@ -158,8 +170,8 @@ export class BookingComponent implements OnInit {
     return this.calendarView === 'month' ? this.monthDays(typeId) : this.weekDays(typeId);
   }
 
-  backToTimes(): void {
-    this.bookingDraft.patch({ startTime: undefined, step: 3 });
+  backToMasseurs(): void {
+    this.bookingDraft.patch({ masseurUserId: undefined, step: 3 });
     this.selectedIndex = 2;
   }
 
@@ -208,12 +220,12 @@ export class BookingComponent implements OnInit {
   slotGroups(typeId?: string): SlotGroup[] {
     const type = this.findType(typeId);
     const draft = this.bookingDraft.draft;
-    if (!type || !draft.masseurUserId) {
+    if (!type) {
       return [];
     }
 
     const groups = new Map<string, SlotGroup>();
-    this.buildSlots(type.durationMinutes, draft.masseurUserId).forEach((slot) => {
+    this.buildSlots(type.durationMinutes, type.id).forEach((slot) => {
       const dayKey = this.dayKey(slot);
       const existing = groups.get(dayKey);
       if (existing) {
@@ -243,12 +255,36 @@ export class BookingComponent implements OnInit {
     return this.massageTypes.find((type) => type.id === typeId);
   }
 
+  typeOptions(): MassageType[] {
+    return this.massageTypes.filter((type) => type.active);
+  }
+
   selectedMasseur(draft: BookingDraft): Masseur | undefined {
     return this.masseurs.find((masseur) => masseur.userId === draft.masseurUserId);
   }
 
+  availableMasseursForSlot(draft: BookingDraft): Masseur[] {
+    const type = this.findType(draft.massageTypeId);
+    if (!type || !draft.startTime) {
+      return [];
+    }
+
+    const start = new Date(draft.startTime);
+    const end = addMinutes(start, type.durationMinutes);
+
+    return this.masseurs.filter((masseur) =>
+      Boolean(masseur.userId)
+      && this.masseurCanOfferType(masseur.userId!, type.id)
+      && this.hasAvailability(masseur.userId!, start, end));
+  }
+
   price(value: MassageType['price']): string {
     return formatPrice(value);
+  }
+
+  selectedPrice(typeId?: string): string {
+    const type = this.findType(typeId);
+    return type ? this.price(type.price) : '-';
   }
 
   endTime(startTime?: string, typeId?: string): Date | null {
@@ -264,22 +300,48 @@ export class BookingComponent implements OnInit {
     this.availabilityService.list().subscribe((items) => this.availabilities = items);
   }
 
-  private buildSlots(durationMinutes: number, masseurUserId: string): Date[] {
+  private buildSlots(durationMinutes: number, typeId: string): Date[] {
     const now = new Date();
-    const slots: Date[] = [];
+    const slots = new Map<string, Date>();
 
-    this.availabilities.filter((availability) => availability.masseurId === masseurUserId).forEach((availability) => {
+    this.availabilities.filter((availability) => this.masseurCanOfferType(availability.masseurId, typeId)).forEach((availability) => {
       let cursor = roundUpToStep(new Date(availability.startTime), 30);
       const end = new Date(availability.endTime);
       while (addMinutes(cursor, durationMinutes) <= end) {
         if (cursor > now) {
-          slots.push(new Date(cursor));
+          const slot = new Date(cursor);
+          slots.set(slot.toISOString(), slot);
         }
         cursor = addMinutes(cursor, 30);
       }
     });
 
-    return slots.sort((a, b) => a.getTime() - b.getTime());
+    return [...slots.values()].sort((a, b) => a.getTime() - b.getTime());
+  }
+
+  private matchingTypeForMasseur(draft: BookingDraft, masseur: Masseur): MassageType | undefined {
+    if (!masseur.userId) {
+      return undefined;
+    }
+
+    const selectedType = this.findType(draft.massageTypeId);
+    if (!selectedType) {
+      return undefined;
+    }
+
+    return this.masseurCanOfferType(masseur.userId, selectedType.id) ? selectedType : undefined;
+  }
+
+  private masseurCanOfferType(masseurUserId: string, typeId: string): boolean {
+    const masseur = this.masseurs.find((item) => item.userId === masseurUserId);
+    return Boolean(masseur?.massageTypeIds?.includes(typeId));
+  }
+
+  private hasAvailability(masseurUserId: string, start: Date, end: Date): boolean {
+    return this.availabilities.some((availability) =>
+      availability.masseurId === masseurUserId
+      && new Date(availability.startTime) <= start
+      && new Date(availability.endTime) >= end);
   }
 
   private monthDays(typeId?: string): CalendarDay[] {

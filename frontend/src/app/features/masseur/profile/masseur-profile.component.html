@@ -1,0 +1,28 @@
+<main class="page">
+  <section class="profile-layout">
+    <div>
+      <h1>Bemutatkozás</h1>
+      <p class="text-secondary">Ez a szöveg jelenik meg a vendégeknek a főoldalon a masszőr kiválasztásánál.</p>
+    </div>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="profile-name" *ngIf="masseur">
+          {{ masseur.firstName }} {{ masseur.lastName }}
+        </div>
+
+        <form class="vstack gap-3" [formGroup]="form" (ngSubmit)="submit()">
+          <mat-form-field appearance="outline">
+            <mat-label>Rövid leírás rólad</mat-label>
+            <textarea matInput rows="7" maxlength="600" formControlName="description"></textarea>
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+            <span class="material-symbols-outlined">save</span>
+            Mentés
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</main>

@@ -2,9 +2,9 @@ using MassageProject.Api.Contracts.Appointments;
 using MassageProject.Api.Data;
 using MassageProject.Api.Extensions;
 using MassageProject.Api.Models;
+using MassageProject.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Driver;
 
 namespace MassageProject.Api.Controllers;
 
@@ -12,51 +12,46 @@ namespace MassageProject.Api.Controllers;
 [Route("api/appointments")]
 public sealed class AppointmentsController : MongoCrudController<Appointment>
 {
-    private readonly IMongoCollection<Appointment> _appointments;
-    private readonly IMongoCollection<Availability> _availabilities;
-    private readonly IMongoCollection<MassageType> _massageTypes;
+    private readonly IAppointmentService _appointments;
 
-    public AppointmentsController(IMongoRepository<Appointment> repository, IMongoDatabase database) : base(repository)
+    public AppointmentsController(IMongoRepository<Appointment> repository, IAppointmentService appointments) : base(repository)
     {
-        _appointments = database.GetCollection<Appointment>("appointment");
-        _availabilities = database.GetCollection<Availability>("availability");
-        _massageTypes = database.GetCollection<MassageType>("massagetypes");
+        _appointments = appointments;
     }
 
     [HttpGet]
     public override async Task<ActionResult<IEnumerable<Appointment>>> GetAll(CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var userId = User.GetUserId();
-        if (userId is null)
+        var role = User.GetRole();
+        if (userId is null || role is null)
         {
             return Unauthorized();
         }
 
-        var filter = User.GetRole() switch
+        var result = await _appointments.ListAsync(userId, role, cancellationToken);
+        return result.Status switch
         {
-            "admin" => Builders<Appointment>.Filter.Empty,
-            "masseur" => Builders<Appointment>.Filter.Eq(x => x.MasseurId, userId),
-            _ => Builders<Appointment>.Filter.Eq(x => x.CustomerId, userId)
+            ServiceResultStatus.Success => Ok(result.Value ?? []),
+            ServiceResultStatus.BadRequest => BadRequest(Message(result.Message)),
+            ServiceResultStatus.Conflict => Conflict(Message(result.Message)),
+            ServiceResultStatus.Forbid => Forbid(),
+            _ => NotFound(Message(result.Message))
         };
-
-        var items = await _appointments.Find(filter).ToListAsync(cancellationToken);
-        return Ok(items);
     }
 
     [HttpGet("{id}")]
     public override async Task<ActionResult<Appointment>> GetById(string id, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
-        var appointment = await Repository.GetByIdAsync(id, cancellationToken);
-        if (appointment is null)
+        var userId = User.GetUserId();
+        var role = User.GetRole();
+        if (userId is null || role is null)
         {
-            return NotFound();
+            return Unauthorized();
         }
 
-        return CanAccess(appointment) ? Ok(appointment) : Forbid();
+        var result = await _appointments.GetByIdAsync(id, userId, role, cancellationToken);
+        return ToActionResult(result);
     }
 
     [NonAction]
@@ -67,327 +62,111 @@ public sealed class AppointmentsController : MongoCrudController<Appointment>
     [HttpPost]
     public async Task<ActionResult<Appointment>> CreateAppointment([FromBody] CreateAppointmentRequest request, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var userId = User.GetUserId();
         if (userId is null)
         {
             return Unauthorized();
         }
 
-        var massageType = await _massageTypes
-            .Find(x => x.Id == request.MassageTypeId && x.Active)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (massageType is null)
-        {
-            return BadRequest(new { message = "A megadott masszázstipus nem érhető el." });
-        }
-
-        var startTime = request.StartTime.ToUtc();
-        var endTime = startTime.AddMinutes(massageType.DurationMinutes);
-        if (startTime <= DateTime.UtcNow)
-        {
-            return BadRequest(new { message = "Csak jövőbeli időpont foglalható." });
-        }
-
-        var availability = await _availabilities
-            .Find(x => x.MasseurId == request.MasseurId && x.StartTime <= startTime && x.EndTime >= endTime)
-            .SortBy(x => x.StartTime)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (availability is null)
-        {
-            return BadRequest(new { message = "A választott időpont nem fér bele egy szabad intervallumba." });
-        }
-
-        var hasOverlap = await _appointments.Find(x =>
-                x.MasseurId == request.MasseurId
-                && x.Status != "cancelled"
-                && x.StartTime < endTime
-                && x.EndTime > startTime)
-            .AnyAsync(cancellationToken);
-
-        if (hasOverlap)
-        {
-            return Conflict(new { message = "Erre az idősávra már van foglalás." });
-        }
-
-        var appointment = new Appointment
-        {
-            CustomerId = userId,
-            MasseurId = request.MasseurId,
-            MassageTypeId = request.MassageTypeId,
-            StartTime = startTime,
-            EndTime = endTime,
-            Status = "pending",
-            ExpiresAtUtc = DateTime.UtcNow.AddHours(24)
-        };
-
-        var created = await Repository.CreateAsync(appointment, cancellationToken);
-        await SplitAvailabilityAsync(availability, startTime, endTime, cancellationToken);
-
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var result = await _appointments.CreateAsync(userId, request, cancellationToken);
+        return result.Status == ServiceResultStatus.Success && result.Value is not null
+            ? CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value)
+            : ToActionResult(result);
     }
 
     [HttpPut("{id}")]
     public override async Task<IActionResult> Update(string id, [FromBody] Appointment entity, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
-        var appointment = await Repository.GetByIdAsync(id, cancellationToken);
-        if (appointment == null)
-            return NotFound();
-
         var userId = User.GetUserId();
-        if (!User.IsAdmin() && (!User.IsMasseur() || appointment.MasseurId != userId))
-            return Forbid();
+        var role = User.GetRole();
+        if (userId is null || role is null)
+        {
+            return Unauthorized();
+        }
 
-        entity.CustomerId = appointment.CustomerId;
-        entity.MasseurId = appointment.MasseurId;
-        entity.MassageTypeId = appointment.MassageTypeId;
-        entity.StartTime = appointment.StartTime;
-        entity.EndTime = appointment.EndTime;
-        entity.ExpiresAtUtc = appointment.ExpiresAtUtc;
-        var updated = await Repository.UpdateAsync(id, entity, cancellationToken);
-        return updated ? NoContent() : NotFound();
+        var result = await _appointments.UpdateAsync(id, entity, userId, role, cancellationToken);
+        return ToActionResult(result);
     }
 
     [Authorize(Roles = "masseur,admin")]
     [HttpPost("{id}/confirm")]
     public async Task<IActionResult> Confirm(string id, CancellationToken cancellationToken)
     {
-        return await ChangeMasseurAppointmentStatusAsync(id, "confirmed", cancellationToken);
+        return await ChangeStatusAsync(id, "confirmed", cancellationToken);
     }
 
     [Authorize(Roles = "masseur,admin")]
     [HttpPost("{id}/reject")]
     public async Task<IActionResult> Reject(string id, CancellationToken cancellationToken)
     {
-        return await ChangeMasseurAppointmentStatusAsync(id, "cancelled", cancellationToken);
+        return await ChangeStatusAsync(id, "cancelled", cancellationToken);
     }
 
     [Authorize(Roles = "masseur,admin")]
     [HttpPost("{id}/move")]
     public async Task<IActionResult> Move(string id, [FromBody] MoveAppointmentRequest request, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
-        var appointment = await Repository.GetByIdAsync(id, cancellationToken);
-        if (appointment is null)
-        {
-            return NotFound();
-        }
-
         var userId = User.GetUserId();
-        if (!User.IsAdmin() && appointment.MasseurId != userId)
+        var role = User.GetRole();
+        if (userId is null || role is null)
         {
-            return Forbid();
+            return Unauthorized();
         }
 
-        var massageType = await _massageTypes
-            .Find(x => x.Id == appointment.MassageTypeId && x.Active)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (massageType is null)
-        {
-            return BadRequest(new { message = "A foglalashoz tartozo masszazstipus nem erheto el." });
-        }
-
-        var startTime = request.StartTime.ToUtc();
-        var endTime = startTime.AddMinutes(massageType.DurationMinutes);
-        if (startTime <= DateTime.UtcNow)
-        {
-            return BadRequest(new { message = "Csak jovobeli idopontra mozgathato." });
-        }
-
-        var availability = await _availabilities
-            .Find(x => x.MasseurId == appointment.MasseurId && x.StartTime <= startTime && x.EndTime >= endTime)
-            .SortBy(x => x.StartTime)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (availability is null)
-        {
-            return BadRequest(new { message = "Az uj idopont nem fer bele egy szabad intervallumba." });
-        }
-
-        var hasOverlap = await _appointments.Find(x =>
-                x.Id != appointment.Id
-                && x.MasseurId == appointment.MasseurId
-                && x.Status != "cancelled"
-                && x.StartTime < endTime
-                && x.EndTime > startTime)
-            .AnyAsync(cancellationToken);
-
-        if (hasOverlap)
-        {
-            return Conflict(new { message = "Erre az idosavra mar van foglalas." });
-        }
-
-        await ReleaseAvailabilityAsync(appointment, cancellationToken);
-
-        appointment.StartTime = startTime;
-        appointment.EndTime = endTime;
-        appointment.Status = "pending";
-        appointment.ExpiresAtUtc = DateTime.UtcNow.AddHours(24);
-
-        var updated = await Repository.UpdateAsync(id, appointment, cancellationToken);
-        if (!updated)
-        {
-            return NotFound();
-        }
-
-        await SplitAvailabilityAsync(availability, startTime, endTime, cancellationToken);
-        return NoContent();
+        var result = await _appointments.MoveAsync(id, request, userId, role, cancellationToken);
+        return ToActionResult(result);
     }
 
     [HttpDelete("{id}")]
     public override async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
-        var appointment = await Repository.GetByIdAsync(id, cancellationToken);
-        if (appointment is null)
+        var userId = User.GetUserId();
+        var role = User.GetRole();
+        if (userId is null || role is null)
         {
-            return NotFound();
+            return Unauthorized();
         }
 
-        if (!CanAccess(appointment))
-        {
-            return Forbid();
-        }
-
-        return await base.Delete(id, cancellationToken);
+        var result = await _appointments.DeleteAsync(id, userId, role, cancellationToken);
+        return ToActionResult(result);
     }
 
-    private bool CanAccess(Appointment appointment)
+    private async Task<IActionResult> ChangeStatusAsync(string id, string status, CancellationToken cancellationToken)
     {
         var userId = User.GetUserId();
+        var role = User.GetRole();
+        if (userId is null || role is null)
+        {
+            return Unauthorized();
+        }
 
-        return User.IsAdmin()
-            || appointment.CustomerId == userId
-            || (User.IsMasseur() && appointment.MasseurId == userId);
+        var result = await _appointments.ChangeStatusAsync(id, status, userId, role, cancellationToken);
+        return ToActionResult(result);
     }
 
-
-    private async Task<IActionResult> ChangeMasseurAppointmentStatusAsync(string id, string status, CancellationToken cancellationToken)
+    private ActionResult<T> ToActionResult<T>(ServiceResult<T> result)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
-        var appointment = await Repository.GetByIdAsync(id, cancellationToken);
-        if (appointment is null)
+        return result.Status switch
         {
-            return NotFound();
-        }
-
-        var userId = User.GetUserId();
-        if (!User.IsAdmin() && appointment.MasseurId != userId)
-        {
-            return Forbid();
-        }
-
-        var update = status == "pending"
-            ? Builders<Appointment>.Update
-                .Set(x => x.Status, status)
-                .Set(x => x.ExpiresAtUtc, DateTime.UtcNow.AddHours(24))
-                .Set(x => x.UpdatedAt, DateTime.UtcNow)
-            : Builders<Appointment>.Update
-                .Set(x => x.Status, status)
-                .Unset(x => x.ExpiresAtUtc)
-                .Set(x => x.UpdatedAt, DateTime.UtcNow);
-
-        var updateResult = await _appointments.UpdateOneAsync(x => x.Id == id, update, cancellationToken: cancellationToken);
-        var updated = updateResult.ModifiedCount > 0;
-        if (status == "cancelled" && updated)
-        {
-            await ReleaseAvailabilityAsync(appointment, cancellationToken);
-        }
-
-        return updated ? NoContent() : NotFound();
+            ServiceResultStatus.Success => result.Value is null ? NotFound() : Ok(result.Value),
+            ServiceResultStatus.BadRequest => BadRequest(Message(result.Message)),
+            ServiceResultStatus.Conflict => Conflict(Message(result.Message)),
+            ServiceResultStatus.Forbid => Forbid(),
+            _ => NotFound(Message(result.Message))
+        };
     }
 
-    private async Task ExpirePendingAppointmentsAsync(CancellationToken cancellationToken)
+    private IActionResult ToActionResult(ServiceResult result)
     {
-        var now = DateTime.UtcNow;
-        var expired = await _appointments
-            .Find(x => x.Status == "pending" && x.ExpiresAtUtc != null && x.ExpiresAtUtc <= now)
-            .ToListAsync(cancellationToken);
-
-        if (expired.Count == 0)
+        return result.Status switch
         {
-            return;
-        }
-
-        var releasedAvailabilities = expired.Select(appointment => new Availability
-        {
-            MasseurId = appointment.MasseurId,
-            StartTime = appointment.StartTime,
-            EndTime = appointment.EndTime,
-            Notes = "Lejart foglalasi idosav",
-            CreatedAt = now,
-            UpdatedAt = now
-        }).ToList();
-
-        await _availabilities.InsertManyAsync(releasedAvailabilities, cancellationToken: cancellationToken);
-
-        var expiredIds = expired.Select(appointment => appointment.Id).ToList();
-        var update = Builders<Appointment>.Update
-            .Set(x => x.Status, "cancelled")
-            .Set(x => x.UpdatedAt, now);
-
-        await _appointments.UpdateManyAsync(
-            Builders<Appointment>.Filter.In(x => x.Id, expiredIds),
-            update,
-            cancellationToken: cancellationToken);
+            ServiceResultStatus.Success => NoContent(),
+            ServiceResultStatus.BadRequest => BadRequest(Message(result.Message)),
+            ServiceResultStatus.Conflict => Conflict(Message(result.Message)),
+            ServiceResultStatus.Forbid => Forbid(),
+            _ => NotFound(Message(result.Message))
+        };
     }
 
-    private async Task ReleaseAvailabilityAsync(Appointment appointment, CancellationToken cancellationToken)
-    {
-        var now = DateTime.UtcNow;
-        await _availabilities.InsertOneAsync(new Availability
-        {
-            MasseurId = appointment.MasseurId,
-            StartTime = appointment.StartTime,
-            EndTime = appointment.EndTime,
-            Notes = "Felszabadult foglalasi idosav",
-            CreatedAt = now,
-            UpdatedAt = now
-        }, cancellationToken: cancellationToken);
-    }
-
-    private async Task SplitAvailabilityAsync(Availability availability, DateTime bookedStart, DateTime bookedEnd, CancellationToken cancellationToken)
-    {
-        await _availabilities.DeleteOneAsync(x => x.Id == availability.Id, cancellationToken);
-
-        var now = DateTime.UtcNow;
-        var remainder = new List<Availability>();
-        if (availability.StartTime < bookedStart)
-        {
-            remainder.Add(new Availability
-            {
-                MasseurId = availability.MasseurId,
-                StartTime = availability.StartTime,
-                EndTime = bookedStart,
-                Notes = availability.Notes,
-                CreatedAt = now,
-                UpdatedAt = now
-            });
-        }
-
-        if (bookedEnd < availability.EndTime)
-        {
-            remainder.Add(new Availability
-            {
-                MasseurId = availability.MasseurId,
-                StartTime = bookedEnd,
-                EndTime = availability.EndTime,
-                Notes = availability.Notes,
-                CreatedAt = now,
-                UpdatedAt = now
-            });
-        }
-
-        if (remainder.Count > 0)
-        {
-            await _availabilities.InsertManyAsync(remainder, cancellationToken: cancellationToken);
-        }
-    }
+    private static object Message(string? message) => new { message };
 }

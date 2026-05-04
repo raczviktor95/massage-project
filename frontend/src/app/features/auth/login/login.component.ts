@@ -22,10 +22,16 @@ export class LoginComponent {
   private readonly router = inject(Router);
 
   error = '';
+  showPassword = false;
+
   readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   submit(): void {
     if (this.form.invalid) {
@@ -36,7 +42,14 @@ export class LoginComponent {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: (session) => {
         const continueBooking = Boolean(this.bookingDraft.draft.massageTypeId && this.bookingDraft.draft.startTime);
-        void this.router.navigateByUrl(continueBooking ? '/booking' : session.role === 'masseur' ? '/masseur/calendar' : '/booking');
+        const target = session.role === 'admin'
+          ? '/admin/settings'
+          : continueBooking
+            ? '/booking'
+            : session.role === 'masseur'
+              ? '/masseur/calendar'
+              : '/booking';
+        void this.router.navigateByUrl(target);
       },
       error: (error) => this.error = error.error?.message || 'Sikertelen belépés.'
     });

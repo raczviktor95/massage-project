@@ -13,18 +13,18 @@
   min-height: 28px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff7ed;
-  color: #9a3412;
+  background: var(--warning-soft);
+  color: var(--warning);
   font-size: 0.85rem;
   font-weight: 700;
 }
 
 .status-chip.confirmed {
-  background: #ecfdf3;
-  color: #027a48;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .status-chip.cancelled {
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--danger-soft);
+  color: var(--danger);
 }

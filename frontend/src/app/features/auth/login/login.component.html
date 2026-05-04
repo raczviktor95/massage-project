@@ -13,7 +13,15 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Jelszó</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="current-password">
+          <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password">
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+            (click)="togglePasswordVisibility()">
+            <span class="material-symbols-outlined">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
         </mat-form-field>
 
         <div class="text-danger small" aria-live="polite">{{ error }}</div>
@@ -28,7 +36,7 @@
 
       <div class="demo-box">
         <div class="small text-secondary">Demo masszőr</div>
-        <div class="small">masszor&#64;example.com / Masseur123!</div>
+        <div class="small">masszor&#64;example.com / Masszor123!</div>
       </div>
     </mat-card-content>
   </mat-card>

@@ -25,10 +25,13 @@
               </div>
             </div>
 
-            <button mat-flat-button color="primary" type="submit">
-              <span class="material-symbols-outlined">event_available</span>
-              Idősáv mentése
-            </button>
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit">
+                <span class="material-symbols-outlined">{{ editingAvailability ? 'save' : 'event_available' }}</span>
+                {{ editingAvailability ? 'Módosítás mentése' : 'Idősáv mentése' }}
+              </button>
+              <button mat-button type="button" *ngIf="editingAvailability" (click)="resetForm()">Mégse</button>
+            </div>
           </form>
         </mat-card-content>
       </mat-card>
@@ -42,8 +45,22 @@
 
       <mat-card class="availability-item" *ngFor="let item of availabilities">
         <mat-card-content>
-          <strong>{{ item.startTime | date:'mediumDate' }}</strong>
-          <div>{{ item.startTime | date:'HH:mm' }} - {{ item.endTime | date:'HH:mm' }}</div>
+          <div class="availability-content">
+            <div>
+              <strong>{{ item.startTime | date:'mediumDate' }}</strong>
+              <div>{{ item.startTime | date:'HH:mm' }} - {{ item.endTime | date:'HH:mm' }}</div>
+            </div>
+            <div class="item-actions">
+              <button mat-stroked-button type="button" (click)="edit(item)">
+                <span class="material-symbols-outlined">edit</span>
+                Módosítás
+              </button>
+              <button mat-stroked-button color="warn" type="button" (click)="delete(item)">
+                <span class="material-symbols-outlined">delete</span>
+                Törlés
+              </button>
+            </div>
+          </div>
         </mat-card-content>
       </mat-card>
     </section>

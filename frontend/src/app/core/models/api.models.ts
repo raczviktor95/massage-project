@@ -37,6 +37,25 @@ export interface Masseur {
   lastName: string;
   email: string;
   phone: string;
+  description?: string;
+  massageTypeIds?: string[];
+  active: boolean;
+}
+
+export interface ApplicationSettings {
+  id?: string;
+  availabilityMinAdvanceHours: number;
+  availabilityMaxAdvanceDays: number;
+  availabilityCancellationDeadlineHours: number;
+}
+
+export interface AdminMasseurRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  description?: string;
+  password?: string;
   active: boolean;
 }
 

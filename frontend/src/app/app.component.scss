@@ -3,14 +3,16 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: rgba(255, 250, 243, 0.94);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: inherit;
+  color: var(--ink);
   text-decoration: none;
   font-weight: 700;
 }
@@ -19,6 +21,15 @@
   display: flex;
   gap: 4px;
   margin-left: 20px;
+  min-width: 0;
+}
+
+.nav-links a {
+  border-radius: 8px;
+}
+
+.nav-links a:hover {
+  background: var(--surface-muted);
 }
 
 .spacer {
@@ -27,8 +38,12 @@
 
 .session-label {
   margin-right: 12px;
-  color: #667085;
+  color: var(--muted);
   font-size: 0.9rem;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 760px) {
@@ -37,6 +52,7 @@
     flex-wrap: wrap;
     gap: 8px;
     padding-block: 10px;
+    align-items: center;
   }
 
   .nav-links {
@@ -44,5 +60,42 @@
     width: 100%;
     margin-left: 0;
     overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .session-label {
+    max-width: min(54vw, 260px);
+    margin-right: 0;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-toolbar {
+    padding: 8px 10px 10px;
+  }
+
+  .brand {
+    max-width: 56vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-links a {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding-inline: 10px;
+  }
+
+  .session-label {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
   }
 }

@@ -1,17 +1,28 @@
 <mat-toolbar class="app-toolbar">
-  <a class="brand" routerLink="/booking">
+  <a class="brand" routerLink="/">
     <span class="material-symbols-outlined">spa</span>
-    Masszázs Projekt
+    Masszázshome
   </a>
 
   <nav class="nav-links">
-    <a mat-button routerLink="/booking">Foglalás</a>
+    <a mat-button routerLink="/">Főoldal</a>
     <ng-container *ngIf="auth.session$ | async as session">
+      <a mat-button routerLink="/booking" *ngIf="session.role === 'customer'">Foglalás</a>
       <a mat-button routerLink="/my-bookings" *ngIf="session.role === 'customer'">Foglalásaim</a>
+      <ng-container *ngIf="session.role === 'admin'">
+        <a mat-button routerLink="/admin/settings">Beállítások</a>
+        <a mat-button routerLink="/admin/masseurs">Masszőrök</a>
+        <a mat-button routerLink="/admin/massage-types">Masszázstípusok</a>
+      </ng-container>
       <ng-container *ngIf="session.role === 'masseur'">
         <a mat-button routerLink="/masseur/availability">Idősávok</a>
         <a mat-button routerLink="/masseur/calendar">Masszőr naptár</a>
+        <a mat-button routerLink="/masseur/massage-types">Vállalt típusok</a>
+        <a mat-button routerLink="/masseur/profile">Bemutatkozás</a>
       </ng-container>
+    </ng-container>
+    <ng-container *ngIf="!(auth.session$ | async)">
+      <a mat-button routerLink="/booking">Foglalás</a>
     </ng-container>
   </nav>
 

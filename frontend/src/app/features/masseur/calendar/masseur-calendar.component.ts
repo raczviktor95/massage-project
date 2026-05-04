@@ -9,6 +9,12 @@ import { Appointment, MassageType } from '../../../core/models/api.models';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { CatalogService } from '../../../core/services/catalog.service';
 
+interface AppointmentDay {
+  dayKey: string;
+  label: string;
+  appointments: Appointment[];
+}
+
 @Component({
   selector: 'app-masseur-calendar',
   standalone: true,
@@ -22,6 +28,7 @@ export class MasseurCalendarComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   appointments: Appointment[] = [];
+  appointmentDays: AppointmentDay[] = [];
   massageTypes: MassageType[] = [];
   moveValues: Record<string, string> = {};
 
@@ -35,12 +42,26 @@ export class MasseurCalendarComponent implements OnInit {
       massageTypes: this.catalog.massageTypes$
     }).subscribe(({ appointments, massageTypes }) => {
       this.appointments = [...appointments].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+      this.appointmentDays = this.groupByDay(this.appointments);
       this.massageTypes = massageTypes;
     });
   }
 
   massageTypeName(id: string): string {
     return this.massageTypes.find((type) => type.id === id)?.name || 'Masszázs';
+  }
+
+  statusLabel(status: Appointment['status']): string {
+    switch (status) {
+      case 'pending':
+        return 'Függőben';
+      case 'confirmed':
+        return 'Elfogadva';
+      case 'cancelled':
+        return 'Elutasítva';
+      case 'completed':
+        return 'Teljesítve';
+    }
   }
 
   confirm(id: string): void {
@@ -77,5 +98,34 @@ export class MasseurCalendarComponent implements OnInit {
 
   private showError(error: { error?: { message?: string } }): void {
     this.snackBar.open(error.error?.message || 'A művelet sikertelen.', 'OK', { duration: 4000 });
+  }
+
+  private groupByDay(appointments: Appointment[]): AppointmentDay[] {
+    const groups = new Map<string, AppointmentDay>();
+
+    appointments.forEach((appointment) => {
+      const start = new Date(appointment.startTime);
+      const dayKey = this.dayKey(start);
+      const existing = groups.get(dayKey);
+      if (existing) {
+        existing.appointments.push(appointment);
+        return;
+      }
+
+      groups.set(dayKey, {
+        dayKey,
+        label: new Intl.DateTimeFormat('hu-HU', { dateStyle: 'full' }).format(start),
+        appointments: [appointment]
+      });
+    });
+
+    return [...groups.values()];
+  }
+
+  private dayKey(date: Date): string {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

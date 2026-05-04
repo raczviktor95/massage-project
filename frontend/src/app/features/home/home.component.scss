@@ -1,0 +1,187 @@
+.home-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 16px 44px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  gap: 24px;
+  align-items: stretch;
+  min-height: 360px;
+}
+
+.hero-copy,
+.hero-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: 0 10px 24px rgba(85, 64, 49, 0.08);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.eyebrow {
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(2.1rem, 5vw, 4.4rem);
+}
+
+.hero p {
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.hero-panel {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 28px;
+  text-align: center;
+}
+
+.hero-panel .material-symbols-outlined {
+  color: var(--brand);
+  font-size: 72px;
+}
+
+.hero-panel strong {
+  font-size: 1.5rem;
+}
+
+.hero-panel small {
+  color: var(--muted);
+}
+
+.section {
+  margin-top: 34px;
+}
+
+.section-heading {
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin-bottom: 4px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.person-card,
+.treatment-card {
+  min-height: 190px;
+}
+
+.avatar {
+  display: inline-grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 800;
+}
+
+.person-card h3,
+.treatment-card h3 {
+  margin: 0 0 8px;
+}
+
+.person-card p,
+.treatment-card p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 780px) {
+  .home-page {
+    padding: 18px 12px 34px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .hero-copy {
+    padding: 24px;
+  }
+
+  .hero h1 {
+    font-size: 2.25rem;
+  }
+
+  .hero p {
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .hero-panel {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    text-align: left;
+  }
+
+  .hero-panel .material-symbols-outlined {
+    font-size: 38px;
+  }
+
+  .hero-panel strong {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-copy {
+    padding: 20px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .person-card,
+  .treatment-card {
+    min-height: 0;
+  }
+}

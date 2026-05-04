@@ -8,10 +8,21 @@
   min-height: 190px;
 }
 
+.masseur-description {
+  color: var(--ink);
+}
+
+.masseur-phone {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .calendar-panel {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-raised);
   padding: 16px;
+  border-radius: 8px;
 }
 
 .calendar-toolbar {
@@ -45,8 +56,8 @@
 
 .view-toggle .active {
   border-color: var(--brand);
-  color: var(--brand);
-  background: #ecfdf3;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
 }
 
 .calendar-weekdays,
@@ -58,7 +69,7 @@
 
 .calendar-weekdays {
   margin-bottom: 8px;
-  color: #667085;
+  color: var(--muted);
   font-size: 0.85rem;
   font-weight: 700;
   text-align: center;
@@ -73,9 +84,10 @@
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--line);
-  background: #f8fafc;
-  color: #475467;
+  background: var(--surface);
+  color: var(--ink);
   text-align: left;
+  border-radius: 8px;
 }
 
 .calendar-grid.week .calendar-day {
@@ -83,21 +95,21 @@
 }
 
 .calendar-day.available {
-  border-color: #12b76a;
-  background: #ecfdf3;
-  color: #064e3b;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   cursor: pointer;
 }
 
 .calendar-day.available:hover {
-  border-color: #039855;
-  background: #d1fadf;
+  border-color: var(--brand-strong);
+  background: #dbe6ca;
 }
 
 .calendar-day.unavailable {
-  border-color: #e4e7ec;
-  background: #f2f4f7;
-  color: #98a2b3;
+  border-color: #dec8bd;
+  background: var(--surface-muted);
+  color: #9a897f;
   cursor: not-allowed;
 }
 
@@ -170,4 +182,115 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 16px;
+}
+
+.home-back-link {
+  margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+  .type-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .type-card {
+    min-height: 0;
+  }
+
+  :host ::ng-deep .booking-stepper .mat-horizontal-stepper-header-container {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  :host ::ng-deep .booking-stepper .mat-step-header {
+    flex: 0 0 auto;
+    min-width: 96px;
+    padding: 12px 8px;
+  }
+
+  :host ::ng-deep .booking-stepper .mat-step-label {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .calendar-toolbar,
+  .calendar-nav,
+  .view-toggle {
+    width: 100%;
+  }
+
+  .calendar-nav {
+    justify-content: space-between;
+  }
+
+  .calendar-nav h2 {
+    min-width: 0;
+    flex: 1;
+    font-size: 1rem;
+  }
+
+  .view-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .calendar-panel {
+    padding: 12px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    min-height: 68px;
+    padding: 6px;
+    border-radius: 6px;
+  }
+
+  .calendar-grid.week .calendar-day {
+    min-height: 92px;
+  }
+
+  .calendar-day small {
+    font-size: 0.66rem;
+    line-height: 1.15;
+  }
+
+  .slot-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-card {
+    max-width: none;
+  }
+
+  .booking-actions,
+  .auth-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .calendar-weekdays {
+    font-size: 0.72rem;
+  }
+
+  .calendar-day {
+    min-height: 58px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .calendar-day small {
+    display: none;
+  }
+
+  .day-number {
+    font-size: 0.92rem;
+  }
 }

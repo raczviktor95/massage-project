@@ -22,7 +22,11 @@ public sealed class Masseur : MongoDocument
     [Required]
     public string Phone { get; set; } = string.Empty;
 
+    public string? Description { get; set; }
+
     public List<string> Specialties { get; set; } = [];
+
+    public List<string> MassageTypeIds { get; set; } = [];
 
     public bool Active { get; set; } = true;
 }

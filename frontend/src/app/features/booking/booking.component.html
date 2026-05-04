@@ -2,7 +2,7 @@
   <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
     <div>
       <h1>Foglalás</h1>
-      <p class="text-secondary mb-0">Válassz kezelést, napot, időpontot, majd erősítsd meg.</p>
+      <p class="text-secondary mb-0">Válassz kezelést, időpontot, masszőrt, majd erősítsd meg.</p>
     </div>
   </div>
 
@@ -16,32 +16,9 @@
       <span class="material-symbols-outlined step-check">check</span>
     </ng-template>
 
-    <mat-step label="Masszőr">
+    <mat-step label="Masszázstípus" [completed]="false">
       <div class="type-grid mt-3">
-        <mat-card class="type-card" *ngFor="let masseur of masseurs">
-          <mat-card-header>
-            <mat-card-title>{{ masseur.firstName }} {{ masseur.lastName }}</mat-card-title>
-            <mat-card-subtitle>{{ masseur.email }}</mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <p>{{ masseur.phone }}</p>
-          </mat-card-content>
-          <mat-card-actions align="end">
-            <button mat-flat-button color="primary" type="button" (click)="selectMasseur(masseur)">Kiválaszt</button>
-          </mat-card-actions>
-        </mat-card>
-      </div>
-      <app-back-button (back)="backToMasseurs()"></app-back-button>
-    </mat-step>
-
-    <mat-step label="Masszázstípus">
-      <ng-container *ngIf="draft$ | async as draft">
-        <p class="text-secondary mt-3" *ngIf="selectedMasseur(draft) as masseur">
-          Választott masszőr: <strong>{{ masseur.firstName }} {{ masseur.lastName }}</strong>
-        </p>
-      </ng-container>
-      <div class="type-grid mt-3">
-        <mat-card class="type-card" *ngFor="let type of massageTypes">
+        <mat-card class="type-card" *ngFor="let type of typeOptions()">
           <mat-card-header>
             <mat-card-title>{{ type.name }}</mat-card-title>
             <mat-card-subtitle>{{ type.durationMinutes }} perc</mat-card-subtitle>
@@ -55,11 +32,17 @@
           </mat-card-actions>
         </mat-card>
       </div>
-      <app-back-button (back)="backToMasseurs()"></app-back-button>
+      <a class="home-back-link" mat-stroked-button routerLink="/">
+        <span class="material-symbols-outlined">home</span>
+        Vissza a főoldalra
+      </a>
     </mat-step>
 
-    <mat-step label="Időpont">
+    <mat-step label="Időpont" [completed]="false">
       <ng-container *ngIf="draft$ | async as draft">
+        <p class="text-secondary mt-3" *ngIf="findType(draft.massageTypeId) as type">
+          Választott típus: <strong>{{ type.name }}</strong>
+        </p>
         <ng-container *ngIf="slotGroups(draft.massageTypeId).length; else noSlots">
           <div class="calendar-panel mt-3" *ngIf="!selectedDayKey">
             <div class="calendar-toolbar">
@@ -125,20 +108,58 @@
       </ng-container>
     </mat-step>
 
-    <mat-step label="Megerősítés">
+    <mat-step label="Masszőr" [completed]="false">
+      <ng-container *ngIf="draft$ | async as draft">
+        <p class="text-secondary mt-3">
+          Választott időpont: <strong>{{ draft.startTime | date:'yyyy. MM. dd. HH:mm' }}</strong>
+        </p>
+
+        <div class="type-grid mt-3" *ngIf="availableMasseursForSlot(draft).length; else noMasseurs">
+          <mat-card class="type-card" *ngFor="let masseur of availableMasseursForSlot(draft)">
+            <mat-card-header>
+              <mat-card-title>{{ masseur.firstName }} {{ masseur.lastName }}</mat-card-title>
+              <mat-card-subtitle>{{ masseur.email }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="masseur-description">{{ masseur.description || 'A masszőr hamarosan feltölti a bemutatkozását.' }}</p>
+              <p class="masseur-phone">{{ masseur.phone }}</p>
+            </mat-card-content>
+            <mat-card-actions align="end">
+              <button mat-flat-button color="primary" type="button" (click)="selectMasseur(masseur)">Kiválaszt</button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+
+        <ng-template #noMasseurs>
+          <p class="text-secondary mt-3">Erre az időpontra nincs választható masszőr.</p>
+        </ng-template>
+
+        <app-back-button (back)="backToTimes()"></app-back-button>
+      </ng-container>
+    </mat-step>
+
+    <mat-step label="Megerősítés" [completed]="false">
       <ng-container *ngIf="draft$ | async as draft">
         <mat-card class="summary-card mt-3">
           <mat-card-content>
             <div class="row g-3">
-              <div class="col-md-4">
+              <div class="col-md">
                 <div class="text-secondary small">Masszázs</div>
                 <strong>{{ findType(draft.massageTypeId)?.name || '-' }}</strong>
               </div>
-              <div class="col-md-4">
+              <div class="col-md">
+                <div class="text-secondary small">Ár</div>
+                <strong>{{ selectedPrice(draft.massageTypeId) }}</strong>
+              </div>
+              <div class="col-md">
+                <div class="text-secondary small">Masszőr</div>
+                <strong *ngIf="selectedMasseur(draft) as masseur">{{ masseur.firstName }} {{ masseur.lastName }}</strong>
+              </div>
+              <div class="col-md">
                 <div class="text-secondary small">Kezdés</div>
                 <strong>{{ draft.startTime | date:'yyyy. MM. dd. HH:mm' }}</strong>
               </div>
-              <div class="col-md-4">
+              <div class="col-md">
                 <div class="text-secondary small">Vége</div>
                 <strong>{{ endTime(draft.startTime, draft.massageTypeId) | date:'yyyy. MM. dd. HH:mm' }}</strong>
               </div>
@@ -158,7 +179,7 @@
         </ng-container>
 
         <div class="booking-actions">
-          <app-back-button (back)="backToTimes()"></app-back-button>
+          <app-back-button (back)="backToMasseurs()"></app-back-button>
           <button *ngIf="auth.session$ | async" mat-flat-button color="primary" type="button" (click)="submit()">Foglalás elküldése</button>
         </div>
       </ng-container>

@@ -45,6 +45,28 @@ export interface Masseur {
   active: boolean;
 }
 
+export interface MasseurReview {
+  id?: string;
+  masseurId: string;
+  customerName: string;
+  rating: number;
+  comment?: string;
+  createdAt: string;
+}
+
+export interface MasseurReviewSummary {
+  masseurId: string;
+  averageRating: number;
+  reviewCount: number;
+  reviews: MasseurReview[];
+}
+
+export interface CreateMasseurReviewRequest {
+  masseurId: string;
+  rating: number;
+  comment?: string;
+}
+
 export interface Customer {
   id?: string;
   userId?: string;

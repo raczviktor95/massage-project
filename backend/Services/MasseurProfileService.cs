@@ -25,10 +25,22 @@ public sealed class MasseurProfileService : IMasseurProfileService
 
     public async Task<ServiceResult> UpdateCurrentProfileDescriptionAsync(string userId, string? email, string? username, UpdateMasseurDescriptionRequest? request, CancellationToken cancellationToken)
     {
-        return await UpdateCurrentProfileAsync(userId, email, username, new UpdateMasseurProfileRequest
-        {
-            Description = request?.Description
-        }, cancellationToken);
+        var masseur = await EnsureProfileAsync(userId, email, username, cancellationToken);
+        var description = string.IsNullOrWhiteSpace(request?.Description)
+            ? null
+            : request.Description.Trim();
+
+        var result = await _masseurs.UpdateOneAsync(
+            x => x.Id == masseur.Id,
+            Builders<Masseur>.Update
+                .Set(x => x.UserId, userId)
+                .Set(x => x.Description, description)
+                .Set(x => x.UpdatedAt, DateTime.UtcNow),
+            cancellationToken: cancellationToken);
+
+        return result.MatchedCount > 0
+            ? ServiceResult.Success()
+            : ServiceResult.NotFound("Nem sikerult frissiteni a masszor profilt.");
     }
 
     public async Task<ServiceResult> UpdateCurrentProfileAsync(string userId, string? email, string? username, UpdateMasseurProfileRequest? request, CancellationToken cancellationToken)

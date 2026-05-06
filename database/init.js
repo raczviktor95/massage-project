@@ -101,6 +101,24 @@ db.createCollection('articles', {
   }
 });
 
+db.createCollection('masseurreviews', {
+  validator: {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: ['masseurId', 'customerId', 'customerName', 'rating', 'createdAt'],
+      properties: {
+        masseurId: { bsonType: 'string' },
+        customerId: { bsonType: 'string' },
+        customerName: { bsonType: 'string' },
+        rating: { bsonType: 'int', minimum: 1, maximum: 5 },
+        comment: { bsonType: 'string' },
+        createdAt: { bsonType: 'date' },
+        updatedAt: { bsonType: 'date' }
+      }
+    }
+  }
+});
+
 db.createCollection('availability', {
   validator: {
     $jsonSchema: {
@@ -148,6 +166,8 @@ db.customers.createIndex({ userId: 1 }, { unique: true, sparse: true });
 db.masseur.createIndex({ email: 1 }, { unique: true });
 db.massagetypes.createIndex({ name: 1 }, { unique: true });
 db.articles.createIndex({ publishedAtUtc: -1 });
+db.masseurreviews.createIndex({ masseurId: 1, customerId: 1 }, { unique: true });
+db.masseurreviews.createIndex({ masseurId: 1 });
 db.availability.createIndex({ masseurId: 1, startTime: 1 });
 db.appointment.createIndex({ customerId: 1, startTime: 1 });
 db.appointment.createIndex({ masseurId: 1, startTime: 1 });

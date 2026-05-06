@@ -55,6 +55,29 @@
           </ng-template>
           <h3>{{ masseur.firstName }} {{ masseur.lastName }}</h3>
           <p>{{ masseur.description || 'A masszőr hamarosan feltölti a profilját.' }}</p>
+
+          <div class="rating-block" *ngIf="reviewSummaryFor(masseur) as reviewSummary">
+            <div class="rating-score">
+              <span class="stars" aria-hidden="true">
+                <span
+                  class="material-symbols-outlined"
+                  *ngFor="let star of stars"
+                  [class.active]="star <= roundedRating(reviewSummary)">star</span>
+              </span>
+              <strong>{{ reviewSummary.averageRating | number:'1.1-1' }}</strong>
+              <span class="text-secondary">({{ reviewSummary.reviewCount }} értékelés)</span>
+            </div>
+
+            <div class="review-list">
+              <blockquote *ngFor="let review of reviewSummary.reviews">
+                <p *ngIf="review.comment">{{ review.comment }}</p>
+                <footer>
+                  <span>{{ review.customerName }}</span>
+                  <span>{{ review.createdAt | date:'yyyy. MMMM d.' }}</span>
+                </footer>
+              </blockquote>
+            </div>
+          </div>
         </mat-card-content>
       </mat-card>
     </div>

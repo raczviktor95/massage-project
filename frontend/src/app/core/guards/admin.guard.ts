@@ -6,7 +6,7 @@ export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.session?.role === 'admin') {
+  if (auth.hasRole('admin')) {
     return true;
   }
 

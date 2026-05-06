@@ -37,6 +37,7 @@ public sealed class AppointmentService : IAppointmentService
             "masseur" => Builders<Appointment>.Filter.Eq(x => x.MasseurId, userId),
             _ => Builders<Appointment>.Filter.Eq(x => x.CustomerId, userId)
         };
+        filter &= Builders<Appointment>.Filter.Gte(x => x.StartTime, TodayStartUtc());
 
         var items = await _appointments.Find(filter).ToListAsync(cancellationToken);
         var enrichedItems = await EnrichAppointmentsWithCustomerDetailsAsync(items, cancellationToken);
@@ -555,6 +556,25 @@ public sealed class AppointmentService : IAppointmentService
 
     private static bool IsMasseur(string role) =>
         string.Equals(role, "masseur", StringComparison.OrdinalIgnoreCase);
+
+    private static DateTime TodayStartUtc()
+    {
+        var timeZone = GetBudapestTimeZone();
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        return TimeZoneInfo.ConvertTimeToUtc(localNow.Date, timeZone);
+    }
+
+    private static TimeZoneInfo GetBudapestTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest");
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Central Europe Standard Time");
+        }
+    }
 
     private async Task ExpirePendingAppointmentsAsync(CancellationToken cancellationToken)
     {

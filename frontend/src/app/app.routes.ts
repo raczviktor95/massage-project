@@ -7,6 +7,7 @@ import { AdminArticlesComponent } from './features/admin/articles/admin-articles
 import { HomeComponent } from './features/home/home.component';
 import { BookingComponent } from './features/booking/booking.component';
 import { MyBookingsComponent } from './features/customer/my-bookings/my-bookings.component';
+import { CustomerReviewsComponent } from './features/customer/reviews/customer-reviews.component';
 import { AvailabilityComponent } from './features/masseur/availability/availability.component';
 import { MasseurCalendarComponent } from './features/masseur/calendar/masseur-calendar.component';
 import { MassageTypesComponent } from './features/masseur/massage-types/massage-types.component';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'admin/massage-types', component: MassageTypesComponent, canActivate: [adminGuard] },
   { path: 'admin/articles', component: AdminArticlesComponent, canActivate: [adminGuard] },
   { path: 'my-bookings', component: MyBookingsComponent, canActivate: [customerGuard] },
+  { path: 'reviews', component: CustomerReviewsComponent, canActivate: [customerGuard] },
   { path: 'masseur/availability', component: AvailabilityComponent, canActivate: [masseurGuard] },
   { path: 'masseur/calendar', component: MasseurCalendarComponent, canActivate: [masseurGuard] },
   { path: 'masseur/massage-types', component: MassageTypesComponent, canActivate: [masseurGuard] },

@@ -21,12 +21,14 @@
           <span
             class="status-chip"
             [class.confirmed]="appointment.status === 'confirmed'"
+            [class.completed]="appointment.status === 'completed'"
             [class.cancelled]="appointment.status === 'cancelled' || appointment.status === 'no_show'">
             {{ statusText(appointment.status) }}
           </span>
           <strong class="d-block mt-2">{{ massageTypeName(appointment.massageTypeId) }}</strong>
-          <div class="mt-1">{{ appointment.startTime | date:'medium' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
-          <div class="small text-secondary" *ngIf="appointment.expiresAtUtc">Válaszadási határidő: {{ appointment.expiresAtUtc | date:'medium' }}</div>
+          <div class="mt-1 text-secondary">{{ masseurName(appointment.masseurId) }}</div>
+          <div class="mt-1">{{ appointment.startTime | date:'yyyy. MMMM d. HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
+          <div class="small text-secondary" *ngIf="appointment.expiresAtUtc">Válaszadási határidő: {{ appointment.expiresAtUtc | date:'yyyy. MMMM d. HH:mm' }}</div>
         </div>
       </div>
     </mat-card-content>

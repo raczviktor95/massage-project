@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MassageProject.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f86c61b70f1e5f61ef061823ea40c4e192ca3efa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fb2d1d0b3aa77471d2b849291d70aea7c76f1e08")]
 [assembly: System.Reflection.AssemblyProductAttribute("MassageProject.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MassageProject.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

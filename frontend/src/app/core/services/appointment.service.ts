@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from './api.service';
 import { Appointment, ManualAppointmentRequest } from '../models/api.models';
 
@@ -8,7 +8,9 @@ export class AppointmentService {
   private readonly api = inject(ApiService);
 
   list(): Observable<Appointment[]> {
-    return this.api.get<Appointment[]>('/appointments');
+    return this.api.get<Appointment[]>('/appointments').pipe(
+      map((appointments) => appointments.filter((appointment) => this.isTodayOrFuture(appointment.startTime)))
+    );
   }
 
   create(masseurId: string, massageTypeId: string, startTime: string): Observable<Appointment> {
@@ -41,5 +43,11 @@ export class AppointmentService {
 
   move(id: string, startTime: string): Observable<void> {
     return this.api.post<void>(`/appointments/${id}/move`, { startTime });
+  }
+
+  private isTodayOrFuture(startTime: string): boolean {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return new Date(startTime).getTime() >= today.getTime();
   }
 }

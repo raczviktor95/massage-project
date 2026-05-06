@@ -6,7 +6,7 @@ export const customerGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.session?.role === 'customer') {
+  if (auth.hasRole('customer')) {
     return true;
   }
 

@@ -9,6 +9,7 @@
     <ng-container *ngIf="auth.session$ | async as session">
       <a mat-button routerLink="/booking" *ngIf="session.role === 'customer'">Foglalás</a>
       <a mat-button routerLink="/my-bookings" *ngIf="session.role === 'customer'">Foglalásaim</a>
+      <a mat-button routerLink="/reviews" *ngIf="session.role === 'customer'">Értékelés</a>
       <ng-container *ngIf="session.role === 'admin'">
         <a mat-button routerLink="/admin/settings">Beállítások</a>
         <a mat-button routerLink="/admin/masseurs">Masszőrök</a>

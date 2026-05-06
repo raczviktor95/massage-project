@@ -24,6 +24,11 @@
   color: var(--brand-strong);
 }
 
+.status-chip.completed {
+  background: rgba(46, 125, 50, 0.12);
+  color: #2e7d32;
+}
+
 .status-chip.cancelled {
   background: var(--danger-soft);
   color: var(--danger);

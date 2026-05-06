@@ -6,7 +6,7 @@ export const masseurGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.session?.role === 'masseur') {
+  if (auth.hasRole('masseur')) {
     return true;
   }
 

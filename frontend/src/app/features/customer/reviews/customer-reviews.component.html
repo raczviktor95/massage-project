@@ -1,0 +1,67 @@
+<main class="page">
+  <div class="reviews-layout">
+    <section>
+      <h1>Értékelés</h1>
+      <p class="text-secondary">Válassz masszőrt, adj 1-5 csillagot, és írd meg a tapasztalatodat.</p>
+
+      <mat-card>
+        <mat-card-content>
+          <form class="review-form" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Masszőr</mat-label>
+              <mat-select formControlName="masseurId" (selectionChange)="onMasseurChanged()">
+                <mat-option *ngFor="let masseur of masseurs" [value]="masseur.userId">
+                  {{ masseur.firstName }} {{ masseur.lastName }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="star-picker" role="radiogroup" aria-label="Csillagos értékelés">
+              <button
+                class="star-button"
+                type="button"
+                *ngFor="let star of stars"
+                [class.active]="star <= form.controls.rating.value"
+                [attr.aria-checked]="star === form.controls.rating.value"
+                [attr.aria-label]="star + ' csillag'"
+                role="radio"
+                (click)="setRating(star)">
+                <span class="material-symbols-outlined">star</span>
+              </button>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Hozzászólás</mat-label>
+              <textarea matInput rows="6" maxlength="800" formControlName="comment"></textarea>
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" type="submit" [disabled]="loading || !masseurs.length">
+              <span class="material-symbols-outlined">star</span>
+              Értékelés küldése
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <section>
+      <h2>Saját értékeléseid</h2>
+      <mat-card *ngIf="!myReviews.length">
+        <mat-card-content class="text-secondary">Még nem küldtél értékelést.</mat-card-content>
+      </mat-card>
+
+      <mat-card class="review-item" *ngFor="let review of myReviews">
+        <mat-card-content>
+          <div class="review-item-heading">
+            <strong>{{ masseurName(review.masseurId) }}</strong>
+            <span>{{ review.createdAt | date:'yyyy. MMMM d.' }}</span>
+          </div>
+          <div class="stars" aria-hidden="true">
+            <span class="material-symbols-outlined" *ngFor="let star of stars" [class.active]="star <= review.rating">star</span>
+          </div>
+          <p *ngIf="review.comment">{{ review.comment }}</p>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+</main>

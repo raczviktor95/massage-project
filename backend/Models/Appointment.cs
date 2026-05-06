@@ -9,6 +9,10 @@ public sealed class Appointment : MongoDocument
 {
     public string CustomerId { get; set; } = string.Empty;
 
+    public string? GuestName { get; set; }
+
+    public string? GuestPhone { get; set; }
+
     [Required]
     public string MasseurId { get; set; } = string.Empty;
 

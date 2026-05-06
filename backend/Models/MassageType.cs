@@ -15,6 +15,8 @@ public sealed class MassageType : MongoDocument
 
     public string? Description { get; set; }
 
+    public string? ImageUrl { get; set; }
+
     [Range(1, 480)]
     public int DurationMinutes { get; set; }
 

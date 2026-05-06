@@ -14,9 +14,7 @@
     </div>
 
     <div class="hero-panel" aria-hidden="true">
-      <span class="material-symbols-outlined">spa</span>
-      <strong>Regeneráció</strong>
-      <small>relax · sport · hátmasszázs</small>
+      <img src="/assets/hatter.png" alt="">
     </div>
   </section>
 
@@ -28,8 +26,9 @@
       <p class="text-secondary">Az elérhető masszázstípusok.</p>
     </div>
 
-    <div class="card-grid">
+    <div class="card-grid treatment-grid">
       <mat-card class="treatment-card" *ngFor="let type of massageTypes">
+        <img class="card-image" *ngIf="type.imageUrl" [src]="type.imageUrl" alt="">
         <mat-card-content>
           <h3>{{ type.name }}</h3>
           <p>{{ type.description }}</p>
@@ -48,9 +47,33 @@
     <div class="card-grid">
       <mat-card class="person-card" *ngFor="let masseur of masseurs">
         <mat-card-content>
-          <div class="avatar">{{ masseur.firstName.charAt(0) }}{{ masseur.lastName.charAt(0) }}</div>
+          <div class="profile-photo" *ngIf="masseur.imageUrl; else avatarInitials">
+            <img [src]="masseur.imageUrl" alt="">
+          </div>
+          <ng-template #avatarInitials>
+            <div class="profile-photo initials">{{ initials(masseur) }}</div>
+          </ng-template>
           <h3>{{ masseur.firstName }} {{ masseur.lastName }}</h3>
-          <p>{{ masseur.description || 'A masszőr hamarosan feltölti a bemutatkozását.' }}</p>
+          <p>{{ masseur.description || 'A masszőr hamarosan feltölti a profilját.' }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <section class="section" *ngIf="articles.length">
+    <div class="section-heading">
+      <h2>Cikkek</h2>
+      <p class="text-secondary">Hasznos tudnivalók kezelések előtt és után.</p>
+    </div>
+
+    <div class="article-grid">
+      <mat-card class="article-card" *ngFor="let article of articles">
+        <img class="card-image" *ngIf="article.imageUrl" [src]="article.imageUrl" alt="">
+        <mat-card-content>
+          <div class="article-date">{{ article.publishedAtUtc | date:'yyyy. MM. dd.' }}</div>
+          <h3>{{ article.title }}</h3>
+          <p class="article-summary">{{ article.summary }}</p>
+          <div class="article-content" [innerHTML]="article.htmlContent"></div>
         </mat-card-content>
       </mat-card>
     </div>

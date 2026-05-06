@@ -18,6 +18,8 @@ public sealed class AdminMasseurRequest
 
     public string? Description { get; set; }
 
+    public string? ImageUrl { get; set; }
+
     public string? Password { get; set; }
 
     public bool Active { get; set; } = true;

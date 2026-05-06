@@ -55,3 +55,9 @@ C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microso
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\article-relax.png
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\article-sport.png
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\massage-back.png
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\massage-relax.png
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\massage-sport.png
+C:\Users\raczv\Desktop\susu\git\massage-project\backend\bin\Debug\net8.0\Data\SeedAssets\masseur-profile.png

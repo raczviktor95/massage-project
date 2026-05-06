@@ -125,6 +125,7 @@ public sealed class AdminMasseurService : IAdminMasseurService
             Email = email,
             Phone = request.Phone.Trim(),
             Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
+            ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim(),
             Active = request.Active
         };
     }

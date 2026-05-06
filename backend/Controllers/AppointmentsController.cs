@@ -74,6 +74,22 @@ public sealed class AppointmentsController : MongoCrudController<Appointment>
             : ToActionResult(result);
     }
 
+    [Authorize(Roles = "masseur")]
+    [HttpPost("manual")]
+    public async Task<ActionResult<Appointment>> CreateManualAppointment([FromBody] CreateManualAppointmentRequest request, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        if (userId is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _appointments.CreateByMasseurAsync(userId, request, cancellationToken);
+        return result.Status == ServiceResultStatus.Success && result.Value is not null
+            ? CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value)
+            : ToActionResult(result);
+    }
+
     [HttpPut("{id}")]
     public override async Task<IActionResult> Update(string id, [FromBody] Appointment entity, CancellationToken cancellationToken)
     {
@@ -100,6 +116,20 @@ public sealed class AppointmentsController : MongoCrudController<Appointment>
     public async Task<IActionResult> Reject(string id, CancellationToken cancellationToken)
     {
         return await ChangeStatusAsync(id, "cancelled", cancellationToken);
+    }
+
+    [Authorize(Roles = "masseur,admin")]
+    [HttpPost("{id}/complete")]
+    public async Task<IActionResult> Complete(string id, CancellationToken cancellationToken)
+    {
+        return await ChangeStatusAsync(id, "completed", cancellationToken);
+    }
+
+    [Authorize(Roles = "masseur,admin")]
+    [HttpPost("{id}/no-show")]
+    public async Task<IActionResult> NoShow(string id, CancellationToken cancellationToken)
+    {
+        return await ChangeStatusAsync(id, "no_show", cancellationToken);
     }
 
     [Authorize(Roles = "masseur,admin")]

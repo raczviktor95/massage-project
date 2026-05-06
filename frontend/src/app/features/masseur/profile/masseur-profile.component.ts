@@ -26,16 +26,20 @@ export class MasseurProfileComponent implements OnInit {
   loading = false;
 
   readonly form = this.fb.group({
-    description: ['', [Validators.maxLength(600)]]
+    description: ['', [Validators.maxLength(600)]],
+    imageUrl: ['']
   });
 
   ngOnInit(): void {
     this.catalog.getMyMasseurProfile().subscribe({
       next: (masseur) => {
         this.masseur = masseur;
-        this.form.setValue({ description: masseur.description ?? '' });
+        this.form.setValue({
+          description: masseur.description ?? '',
+          imageUrl: masseur.imageUrl ?? ''
+        });
       },
-      error: (error: HttpErrorResponse) => this.snackBar.open(this.errorMessage(error, 'Nem sikerült betölteni a bemutatkozást.'), 'OK', { duration: 5000 })
+      error: (error: HttpErrorResponse) => this.snackBar.open(this.errorMessage(error, 'Nem sikerült betölteni a profilt.'), 'OK', { duration: 5000 })
     });
   }
 
@@ -45,20 +49,64 @@ export class MasseurProfileComponent implements OnInit {
       return;
     }
 
+    const value = this.form.getRawValue();
     this.loading = true;
-    this.catalog.updateMyMasseurDescription(this.form.getRawValue().description).subscribe({
+    this.catalog.updateMyMasseurProfile({
+      description: value.description.trim() || undefined,
+      imageUrl: value.imageUrl.trim() || undefined
+    }).subscribe({
       next: () => {
         this.loading = false;
         if (this.masseur) {
-          this.masseur = { ...this.masseur, description: this.form.getRawValue().description };
+          this.masseur = {
+            ...this.masseur,
+            description: value.description,
+            imageUrl: value.imageUrl
+          };
         }
-        this.snackBar.open('Bemutatkozás mentve.', 'OK', { duration: 2500 });
+        this.snackBar.open('Profil mentve.', 'OK', { duration: 2500 });
       },
       error: (error: HttpErrorResponse) => {
         this.loading = false;
-        this.snackBar.open(this.errorMessage(error, 'Nem sikerült menteni a bemutatkozást.'), 'OK', { duration: 5000 });
+        this.snackBar.open(this.errorMessage(error, 'Nem sikerült menteni a profilt.'), 'OK', { duration: 5000 });
       }
     });
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.snackBar.open('Csak képfájlt lehet feltölteni.', 'OK', { duration: 3000 });
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5_000_000) {
+      this.snackBar.open('A kép legfeljebb 5 MB lehet.', 'OK', { duration: 4000 });
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => this.form.controls.imageUrl.setValue(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
+  removeImage(): void {
+    this.form.controls.imageUrl.setValue('');
+  }
+
+  initials(): string {
+    if (!this.masseur) {
+      return '';
+    }
+
+    return `${this.masseur.firstName.charAt(0)}${this.masseur.lastName.charAt(0)}`;
   }
 
   private errorMessage(error: HttpErrorResponse, fallback: string): string {

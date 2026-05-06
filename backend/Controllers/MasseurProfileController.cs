@@ -47,6 +47,21 @@ public sealed class MasseurProfileController : ControllerBase
             : NotFound(new { result.Message });
     }
 
+    [HttpPut]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateMasseurProfileRequest? request, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        if (userId is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _profileService.UpdateCurrentProfileAsync(userId, User.GetEmail(), User.GetName(), request, cancellationToken);
+        return result.Status == ServiceResultStatus.Success
+            ? NoContent()
+            : NotFound(new { result.Message });
+    }
+
     [HttpPut("massage-types")]
     public async Task<IActionResult> UpdateMassageTypes([FromBody] UpdateMasseurMassageTypesRequest? request, CancellationToken cancellationToken)
     {

@@ -11,13 +11,14 @@ import {
   getMatIconFailedToSanitizeUrlError,
   getMatIconNameNotFoundError,
   getMatIconNoHttpProviderError
-} from "./chunk-5V44UDCZ.js";
-import "./chunk-IHHQM2VF.js";
-import "./chunk-UGRXO4EN.js";
-import "./chunk-3GXSKAH7.js";
-import "./chunk-L4L632M7.js";
-import "./chunk-7XA6G6KX.js";
-import "./chunk-S35MAB2V.js";
+} from "./chunk-G6BX53OO.js";
+import "./chunk-VT4W42QT.js";
+import "./chunk-FGP5DMJM.js";
+import "./chunk-EP2YM6RA.js";
+import "./chunk-SUUJULDK.js";
+import "./chunk-QZEVYUSE.js";
+import "./chunk-6CHVVP4N.js";
+import "./chunk-EPAV4CNQ.js";
 export {
   ICON_REGISTRY_PROVIDER,
   ICON_REGISTRY_PROVIDER_FACTORY,

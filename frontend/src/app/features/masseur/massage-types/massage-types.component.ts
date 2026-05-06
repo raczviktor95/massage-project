@@ -47,6 +47,7 @@ export class MassageTypesComponent implements OnInit {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
     description: [''],
+    imageUrl: [''],
     durationMinutes: [60, [Validators.required, Validators.min(1), Validators.max(480)]],
     price: [0, [Validators.required, Validators.min(0), Validators.max(999999)]],
     active: [true]
@@ -98,6 +99,7 @@ export class MassageTypesComponent implements OnInit {
     this.form.setValue({
       name: type.name,
       description: type.description ?? '',
+      imageUrl: type.imageUrl ?? '',
       durationMinutes: type.durationMinutes,
       price: this.priceNumber(type.price),
       active: type.active
@@ -135,6 +137,7 @@ export class MassageTypesComponent implements OnInit {
     this.form.reset({
       name: '',
       description: '',
+      imageUrl: '',
       durationMinutes: 60,
       price: 0,
       active: true
@@ -170,6 +173,34 @@ export class MassageTypesComponent implements OnInit {
         this.snackBar.open(error.error?.message || 'Nem sikerült menteni a vállalt típusokat.', 'OK', { duration: 4000 });
       }
     });
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.snackBar.open('Csak képfájlt lehet feltölteni.', 'OK', { duration: 3000 });
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5_000_000) {
+      this.snackBar.open('A kép legfeljebb 5 MB lehet.', 'OK', { duration: 4000 });
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => this.form.controls.imageUrl.setValue(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
+  removeImage(): void {
+    this.form.controls.imageUrl.setValue('');
   }
 
   private load(): void {
@@ -210,6 +241,7 @@ export class MassageTypesComponent implements OnInit {
     return {
       name: value.name.trim(),
       description: value.description.trim() || undefined,
+      imageUrl: value.imageUrl.trim() || undefined,
       durationMinutes: value.durationMinutes,
       price: value.price,
       active: value.active

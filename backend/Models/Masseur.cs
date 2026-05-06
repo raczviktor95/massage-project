@@ -24,6 +24,8 @@ public sealed class Masseur : MongoDocument
 
     public string? Description { get; set; }
 
+    public string? ImageUrl { get; set; }
+
     public List<string> Specialties { get; set; } = [];
 
     public List<string> MassageTypeIds { get; set; } = [];

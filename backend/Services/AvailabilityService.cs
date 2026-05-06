@@ -20,18 +20,22 @@ public sealed class AvailabilityService : IAvailabilityService
 
     public async Task<IReadOnlyCollection<Availability>> ListFutureAsync(CancellationToken cancellationToken)
     {
-        return await _availabilities
+        var items = await _availabilities
             .Find(x => x.EndTime > DateTime.UtcNow)
             .SortBy(x => x.StartTime)
             .ToListAsync(cancellationToken);
+
+        return Deduplicate(items);
     }
 
     public async Task<IReadOnlyCollection<Availability>> ListFutureForMasseurAsync(string masseurId, CancellationToken cancellationToken)
     {
-        return await _availabilities
+        var items = await _availabilities
             .Find(x => x.MasseurId == masseurId && x.EndTime > DateTime.UtcNow)
             .SortBy(x => x.StartTime)
             .ToListAsync(cancellationToken);
+
+        return Deduplicate(items);
     }
 
     public async Task<ServiceResult<Availability>> CreateAsync(string masseurId, Availability entity, CancellationToken cancellationToken)
@@ -125,4 +129,10 @@ public sealed class AvailabilityService : IAvailabilityService
 
     private static bool IsAdmin(string role) =>
         string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase);
+
+    private static IReadOnlyCollection<Availability> Deduplicate(IEnumerable<Availability> availabilities) =>
+        availabilities
+            .GroupBy(x => new { x.MasseurId, x.StartTime, x.EndTime })
+            .Select(group => group.First())
+            .ToList();
 }

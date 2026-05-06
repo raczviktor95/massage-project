@@ -19,6 +19,7 @@
     <mat-step label="Masszázstípus" [completed]="false">
       <div class="type-grid mt-3">
         <mat-card class="type-card" *ngFor="let type of typeOptions()">
+          <img class="booking-type-photo" *ngIf="type.imageUrl" [src]="type.imageUrl" alt="">
           <mat-card-header>
             <mat-card-title>{{ type.name }}</mat-card-title>
             <mat-card-subtitle>{{ type.durationMinutes }} perc</mat-card-subtitle>
@@ -115,18 +116,34 @@
         </p>
 
         <div class="type-grid mt-3" *ngIf="availableMasseursForSlot(draft).length; else noMasseurs">
-          <mat-card class="type-card" *ngFor="let masseur of availableMasseursForSlot(draft)">
-            <mat-card-header>
-              <mat-card-title>{{ masseur.firstName }} {{ masseur.lastName }}</mat-card-title>
-              <mat-card-subtitle>{{ masseur.email }}</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content>
-              <p class="masseur-description">{{ masseur.description || 'A masszőr hamarosan feltölti a bemutatkozását.' }}</p>
-              <p class="masseur-phone">{{ masseur.phone }}</p>
-            </mat-card-content>
-            <mat-card-actions align="end">
-              <button mat-flat-button color="primary" type="button" (click)="selectMasseur(masseur)">Kiválaszt</button>
-            </mat-card-actions>
+          <mat-card
+            class="type-card masseur-choice-card"
+            role="button"
+            tabindex="0"
+            *ngFor="let masseur of availableMasseursForSlot(draft)"
+            [class.selected]="draft.masseurUserId === masseur.userId"
+            (click)="selectMasseur(masseur)"
+            (keydown.enter)="selectMasseur(masseur)"
+            (keydown.space)="selectMasseur(masseur)">
+            <div class="booking-masseur-photo">
+              <img *ngIf="masseur.imageUrl" [src]="masseur.imageUrl" alt="">
+              <span *ngIf="!masseur.imageUrl">{{ masseur.firstName.charAt(0) }}{{ masseur.lastName.charAt(0) }}</span>
+            </div>
+            <div class="masseur-choice-body">
+              <div>
+                <mat-card-header>
+                  <mat-card-title>{{ masseur.firstName }} {{ masseur.lastName }}</mat-card-title>
+                  <mat-card-subtitle>{{ masseur.email }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  <p class="masseur-description">{{ masseur.description || 'A masszőr hamarosan feltölti a profilját.' }}</p>
+                  <p class="masseur-phone">{{ masseur.phone }}</p>
+                </mat-card-content>
+              </div>
+              <span class="selected-indicator" *ngIf="draft.masseurUserId === masseur.userId">
+                <span class="material-symbols-outlined">check</span>
+              </span>
+            </div>
           </mat-card>
         </div>
 
@@ -134,7 +151,10 @@
           <p class="text-secondary mt-3">Erre az időpontra nincs választható masszőr.</p>
         </ng-template>
 
-        <app-back-button (back)="backToTimes()"></app-back-button>
+        <div class="masseur-step-actions">
+          <app-back-button (back)="backToTimes()"></app-back-button>
+          <button *ngIf="draft.masseurUserId" mat-flat-button color="primary" type="button" (click)="continueFromMasseurSelection()">Tovább</button>
+        </div>
       </ng-container>
     </mat-step>
 

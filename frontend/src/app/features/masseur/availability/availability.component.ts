@@ -11,6 +11,14 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Availability } from '../../../core/models/api.models';
 import { AvailabilityService } from '../../../core/services/availability.service';
 
+interface AvailabilityDay {
+  dayKey: string;
+  date: Date;
+  label: string;
+  shortLabel: string;
+  items: Availability[];
+}
+
 @Component({
   selector: 'app-availability',
   standalone: true,
@@ -24,7 +32,10 @@ export class AvailabilityComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   availabilities: Availability[] = [];
+  weekDays: AvailabilityDay[] = [];
+  weekCursor = new Date();
   editingAvailability: Availability | null = null;
+  isModalOpen = false;
 
   readonly form = this.fb.group({
     date: ['', Validators.required],
@@ -52,7 +63,7 @@ export class AvailabilityComponent implements OnInit {
     request.subscribe({
       next: () => {
         const message = this.editingAvailability ? 'Idősáv módosítva.' : 'Idősáv mentve.';
-        this.resetForm();
+        this.closeModal();
         this.load();
         this.snackBar.open(message, 'OK', { duration: 2500 });
       },
@@ -70,6 +81,17 @@ export class AvailabilityComponent implements OnInit {
       start: this.timeInputValue(start),
       end: this.timeInputValue(end)
     });
+    this.isModalOpen = true;
+  }
+
+  openCreateForDay(day: AvailabilityDay): void {
+    this.editingAvailability = null;
+    this.form.setValue({
+      date: this.dateInputValue(day.date),
+      start: '09:00',
+      end: '10:00'
+    });
+    this.isModalOpen = true;
   }
 
   delete(item: Availability): void {
@@ -94,8 +116,81 @@ export class AvailabilityComponent implements OnInit {
     this.form.reset();
   }
 
+  closeModal(): void {
+    this.isModalOpen = false;
+    this.resetForm();
+  }
+
+  previousWeek(): void {
+    this.weekCursor = this.addDays(this.weekCursor, -7);
+    this.weekDays = this.buildWeekDays(this.availabilities);
+  }
+
+  nextWeek(): void {
+    this.weekCursor = this.addDays(this.weekCursor, 7);
+    this.weekDays = this.buildWeekDays(this.availabilities);
+  }
+
+  currentWeek(): void {
+    this.weekCursor = new Date();
+    this.weekDays = this.buildWeekDays(this.availabilities);
+  }
+
+  weekTitle(): string {
+    const days = this.buildWeekDays([]);
+    const first = days[0]?.date;
+    const last = days[days.length - 1]?.date;
+    if (!first || !last) {
+      return '';
+    }
+
+    const formatter = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
+    return `${formatter.format(first)} - ${formatter.format(last)}`;
+  }
+
   private load(): void {
-    this.availabilityService.listMine().subscribe((items) => this.availabilities = items);
+    this.availabilityService.listMine().subscribe((items) => {
+      this.availabilities = [...items].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+      this.weekDays = this.buildWeekDays(this.availabilities);
+    });
+  }
+
+  private buildWeekDays(availabilities: Availability[]): AvailabilityDay[] {
+    const start = this.startOfWeek(this.weekCursor);
+    const groups = new Map<string, AvailabilityDay>();
+
+    Array.from({ length: 7 }, (_, index) => this.addDays(start, index)).forEach((date) => {
+      const dayKey = this.dateInputValue(date);
+      groups.set(dayKey, {
+        dayKey,
+        date,
+        label: new Intl.DateTimeFormat('hu-HU', { weekday: 'long', month: 'long', day: 'numeric' }).format(date),
+        shortLabel: new Intl.DateTimeFormat('hu-HU', { weekday: 'short' }).format(date),
+        items: []
+      });
+    });
+
+    availabilities.forEach((availability) => {
+      const start = new Date(availability.startTime);
+      const dayKey = this.dateInputValue(start);
+      const existing = groups.get(dayKey);
+      if (existing) {
+        existing.items.push(availability);
+      }
+    });
+
+    return [...groups.values()];
+  }
+
+  private startOfWeek(date: Date): Date {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = result.getDay() || 7;
+    result.setDate(result.getDate() - day + 1);
+    return result;
+  }
+
+  private addDays(date: Date, days: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
   }
 
   private dateInputValue(date: Date): string {

@@ -31,9 +31,29 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Bemutatkozás</mat-label>
+              <mat-label>Profil leírás</mat-label>
               <textarea matInput rows="4" formControlName="description"></textarea>
             </mat-form-field>
+
+            <div class="image-picker">
+              <div class="image-preview" *ngIf="form.controls.imageUrl.value; else emptyImage">
+                <img [src]="form.controls.imageUrl.value" alt="">
+              </div>
+              <ng-template #emptyImage>
+                <div class="image-preview empty">
+                  <span class="material-symbols-outlined">person</span>
+                </div>
+              </ng-template>
+
+              <div class="image-actions">
+                <label class="upload-button">
+                  <span class="material-symbols-outlined">upload</span>
+                  Profilkép feltöltése
+                  <input type="file" accept="image/*" (change)="onImageSelected($event)">
+                </label>
+                <button mat-button type="button" *ngIf="form.controls.imageUrl.value" (click)="removeImage()">Kép törlése</button>
+              </div>
+            </div>
 
             <mat-form-field appearance="outline">
               <mat-label>{{ editingMasseur ? 'Új jelszó, ha változik' : 'Jelszó' }}</mat-label>
@@ -63,10 +83,11 @@
       <mat-card class="masseur-item" *ngFor="let masseur of masseurs" [class.inactive]="!masseur.active">
         <mat-card-content>
           <div class="masseur-content">
+            <img class="masseur-thumb" *ngIf="masseur.imageUrl" [src]="masseur.imageUrl" alt="">
             <div>
               <strong>{{ masseur.firstName }} {{ masseur.lastName }}</strong>
               <div class="text-secondary small">{{ masseur.email }} · {{ masseur.phone || 'nincs telefon' }}</div>
-              <p>{{ masseur.description || 'Nincs bemutatkozás.' }}</p>
+              <p>{{ masseur.description || 'Nincs profil leírás.' }}</p>
             </div>
             <div class="item-actions">
               <button mat-stroked-button type="button" (click)="edit(masseur)">

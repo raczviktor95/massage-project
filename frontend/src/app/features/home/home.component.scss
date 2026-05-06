@@ -6,7 +6,7 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
   gap: 24px;
   align-items: stretch;
   min-height: 360px;
@@ -18,6 +18,7 @@
   border-radius: 8px;
   background: var(--surface-raised);
   box-shadow: 0 10px 24px rgba(85, 64, 49, 0.08);
+  overflow: hidden;
 }
 
 .hero-copy {
@@ -51,26 +52,11 @@
   margin-top: 12px;
 }
 
-.hero-panel {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  padding: 28px;
-  text-align: center;
-}
-
-.hero-panel .material-symbols-outlined {
-  color: var(--brand);
-  font-size: 72px;
-}
-
-.hero-panel strong {
-  font-size: 1.5rem;
-}
-
-.hero-panel small {
-  color: var(--muted);
+.hero-panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .section {
@@ -85,39 +71,78 @@
   margin-bottom: 4px;
 }
 
-.card-grid {
+.card-grid,
+.article-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 16px;
 }
 
-.person-card,
-.treatment-card {
-  min-height: 190px;
+.article-grid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 }
 
-.avatar {
-  display: inline-grid;
-  width: 48px;
-  height: 48px;
+.person-card,
+.treatment-card,
+.article-card {
+  overflow: hidden;
+}
+
+.card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface-raised);
+}
+
+.profile-photo {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   margin-bottom: 14px;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  overflow: hidden;
+  border-radius: 8px;
   background: var(--brand-soft);
   color: var(--brand-strong);
+  font-size: 2rem;
   font-weight: 800;
 }
 
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .person-card h3,
-.treatment-card h3 {
+.treatment-card h3,
+.article-card h3 {
   margin: 0 0 8px;
 }
 
 .person-card p,
-.treatment-card p {
+.treatment-card p,
+.article-summary {
   color: var(--muted);
   line-height: 1.55;
+}
+
+.article-date {
+  margin-bottom: 8px;
+  color: var(--brand-strong);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.article-content {
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.article-content :last-child {
+  margin-bottom: 0;
 }
 
 @media (max-width: 780px) {
@@ -145,19 +170,7 @@
   }
 
   .hero-panel {
-    display: flex;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 16px 18px;
-    text-align: left;
-  }
-
-  .hero-panel .material-symbols-outlined {
-    font-size: 38px;
-  }
-
-  .hero-panel strong {
-    font-size: 1.05rem;
+    min-height: 220px;
   }
 }
 
@@ -175,13 +188,9 @@
     grid-template-columns: 1fr;
   }
 
-  .card-grid {
+  .card-grid,
+  .article-grid {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-
-  .person-card,
-  .treatment-card {
-    min-height: 0;
   }
 }

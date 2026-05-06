@@ -2,38 +2,221 @@
   <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
     <div>
       <h1>Masszőr naptár</h1>
-      <p class="text-secondary mb-0">Foglalások napokra bontva, időrendben.</p>
+      <p class="text-secondary mb-0">Foglalások és szabad idősávok áttekinthető heti nézetben.</p>
     </div>
-    <button mat-stroked-button type="button" (click)="load()">
-      <span class="material-symbols-outlined">refresh</span>
-      Frissítés
-    </button>
+    <div class="toolbar-actions">
+      <div class="view-switch" role="group" aria-label="Nézet választása">
+        <button mat-stroked-button type="button" [class.active]="viewMode === 'list'" (click)="setViewMode('list')">Lista</button>
+        <button mat-stroked-button type="button" [class.active]="viewMode === 'calendar'" (click)="setViewMode('calendar')">Naptár</button>
+      </div>
+      <button mat-stroked-button type="button" (click)="load()">
+        <span class="material-symbols-outlined">refresh</span>
+        Frissítés
+      </button>
+    </div>
   </div>
 
-  <mat-card *ngIf="!appointments.length">
+  <mat-card class="manual-entry-card">
+    <mat-card-content>
+      <form class="manual-entry-form" [formGroup]="manualForm" (ngSubmit)="createManualAppointment()">
+        <div class="manual-entry-heading">
+          <div>
+            <h2>Időpont felvétele</h2>
+            <p class="text-secondary mb-0">Az itt felvett időpont automatikusan elfogadva jön létre.</p>
+          </div>
+        </div>
+
+        <div class="manual-mode-tabs" role="group" aria-label="Vendég típusa">
+          <button
+            mat-stroked-button
+            type="button"
+            [class.active]="manualForm.controls.mode.value === 'guest'"
+            (click)="setManualMode('guest')">
+            Külsős vendég
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [class.active]="manualForm.controls.mode.value === 'registered'"
+            (click)="setManualMode('registered')">
+            Regisztrált vendég
+          </button>
+        </div>
+
+        <div class="manual-fields">
+          <mat-form-field class="manual-field customer-select" appearance="outline" *ngIf="manualForm.controls.mode.value === 'registered'">
+            <mat-label>Vendég</mat-label>
+            <input
+              matInput
+              id="manualCustomer"
+              type="text"
+              formControlName="customerSearch"
+              [matAutocomplete]="customerAutocomplete"
+              (input)="clearManualCustomerIfMismatch()"
+              autocomplete="off">
+            <mat-autocomplete #customerAutocomplete="matAutocomplete" (optionSelected)="selectManualCustomer($event.option.value)">
+              <mat-option class="manual-customer-option" *ngFor="let customer of filteredCustomers()" [value]="customer.userId">
+                <span class="customer-option-name">{{ customerLabel(customer) }}</span>
+                <span class="customer-option-meta">{{ customerOptionMeta(customer) }}</span>
+              </mat-option>
+              <mat-option *ngIf="!filteredCustomers().length" disabled>Nincs találat</mat-option>
+            </mat-autocomplete>
+            <mat-hint *ngIf="customersList.length">Kezdj el gépelni név, email vagy telefonszám alapján.</mat-hint>
+            <mat-hint *ngIf="!customersList.length">Nincs regisztrált vendég.</mat-hint>
+          </mat-form-field>
+
+          <ng-container *ngIf="manualForm.controls.mode.value === 'guest'">
+            <mat-form-field appearance="outline">
+              <mat-label>Vendég neve</mat-label>
+              <input matInput formControlName="customerName" autocomplete="off">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Telefonszám</mat-label>
+              <input matInput type="tel" formControlName="customerPhone" autocomplete="off">
+            </mat-form-field>
+          </ng-container>
+
+          <mat-form-field class="manual-field type-select" appearance="outline">
+            <mat-label>Masszázstípus</mat-label>
+            <mat-select id="manualMassageType" formControlName="massageTypeId">
+              <mat-option value="">Válassz típust</mat-option>
+              <mat-option *ngFor="let type of massageTypes" [value]="type.id">
+                {{ type.name }} - {{ type.durationMinutes }} perc
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Dátum</mat-label>
+            <input matInput type="date" formControlName="date">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Kezdés</mat-label>
+            <input matInput type="time" formControlName="start">
+          </mat-form-field>
+        </div>
+
+        <div class="manual-actions">
+          <div class="text-danger small" aria-live="polite">{{ manualError }}</div>
+          <button mat-flat-button color="primary" type="submit" [disabled]="manualLoading">
+            <span class="material-symbols-outlined">event_available</span>
+            Felvétel
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card *ngIf="viewMode === 'list' && !appointments.length">
     <mat-card-content class="text-secondary">Nincs foglalás.</mat-card-content>
   </mat-card>
 
-  <section class="day-group" *ngFor="let day of appointmentDays">
+  <section class="calendar-board" *ngIf="viewMode === 'calendar'">
+    <div class="calendar-topbar">
+      <div class="calendar-legend">
+        <span><i class="legend-dot booked"></i> Elfogadott foglalás</span>
+        <span><i class="legend-dot free"></i> Szabad idősáv</span>
+      </div>
+
+      <div class="week-toolbar">
+        <div class="week-nav">
+          <button mat-icon-button type="button" aria-label="Előző hét" (click)="previousWeek()">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <div class="week-title">
+            <span>Aktuális hét</span>
+            <strong>{{ weekTitle() }}</strong>
+          </div>
+          <button mat-icon-button type="button" aria-label="Következő hét" (click)="nextWeek()">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
+        <button mat-stroked-button type="button" (click)="currentWeek()">Mai hét</button>
+      </div>
+    </div>
+
+    <section class="week-calendar">
+      <div class="week-day" *ngFor="let day of calendarDays">
+        <div class="day-header">
+          <span>{{ day.shortLabel }}</span>
+          <strong>{{ day.date | date:'MMM d.' }}</strong>
+        </div>
+
+        <div class="empty-day" *ngIf="!day.blocks.length">Nincs foglalás vagy szabad idősáv</div>
+
+        <div class="timeline-block" *ngFor="let block of day.blocks" [class.free]="block.kind === 'free'" [class.booked]="block.kind === 'confirmed'">
+          <div class="timeline-time">{{ block.startTime | date:'HH:mm' }} - {{ block.endTime | date:'HH:mm' }}</div>
+          <div>
+            <strong>{{ block.title }}</strong>
+            <div class="small text-secondary">{{ block.subtitle }}</div>
+            <div class="small text-secondary timeline-phone" *ngIf="block.phone">
+              <span class="material-symbols-outlined">call</span>
+              {{ block.phone }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="day-group" *ngFor="let day of viewMode === 'list' ? appointmentDays : []">
     <h2>{{ day.label }}</h2>
 
     <mat-card class="appointment-card" *ngFor="let appointment of day.appointments">
       <mat-card-content>
         <div class="appointment-grid">
           <div>
-            <span class="status-chip" [class.confirmed]="appointment.status === 'confirmed'" [class.cancelled]="appointment.status === 'cancelled'">
+            <span
+              class="status-chip"
+              [class.confirmed]="appointment.status === 'confirmed'"
+              [class.cancelled]="appointment.status === 'cancelled'"
+              [class.completed]="appointment.status === 'completed'"
+              [class.no-show]="appointment.status === 'no_show'">
               {{ statusLabel(appointment.status) }}
             </span>
             <strong class="ms-2">{{ massageTypeName(appointment.massageTypeId) }}</strong>
             <div class="mt-2">{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</div>
+            <div class="customer-line mt-2">
+              <span class="material-symbols-outlined">person</span>
+              <strong>{{ appointment.customerName || 'Ismeretlen vendég' }}</strong>
+              <span class="text-secondary" *ngIf="appointment.customerEmail">({{ appointment.customerEmail }})</span>
+            </div>
+            <div class="customer-line mt-1" *ngIf="appointment.customerPhone">
+              <span class="material-symbols-outlined">call</span>
+              <span>{{ appointment.customerPhone }}</span>
+            </div>
+            <div class="small text-secondary">
+              Nem jött el eddig: {{ appointment.customerNoShowCount || 0 }} alkalom
+            </div>
             <div class="small text-secondary" *ngIf="appointment.expiresAtUtc">Lejár: {{ appointment.expiresAtUtc | date:'yyyy. MM. dd. HH:mm' }}</div>
           </div>
 
           <div class="actions">
-            <button mat-stroked-button color="primary" type="button" (click)="confirm(appointment.id)">Elfogad</button>
-            <button mat-stroked-button color="warn" type="button" (click)="reject(appointment.id)">Elutasít</button>
-            <input class="form-control form-control-sm" type="datetime-local" [(ngModel)]="moveValues[appointment.id]">
-            <button mat-stroked-button type="button" (click)="move(appointment.id)">Mozgat</button>
+            <div class="action-group response-actions">
+              <span class="action-label">Visszajelzés</span>
+              <div class="button-row">
+                <button mat-stroked-button color="primary" type="button" (click)="confirm(appointment.id)">Elfogad</button>
+                <button mat-stroked-button color="warn" type="button" (click)="reject(appointment.id)">Elutasít</button>
+              </div>
+            </div>
+
+            <div class="action-group close-actions">
+              <span class="action-label">Lezárás</span>
+              <div class="button-row">
+                <button mat-stroked-button color="primary" type="button" (click)="complete(appointment.id)">Megtörtént</button>
+                <button mat-stroked-button color="warn" type="button" (click)="markNoShow(appointment.id)">Nem jött el</button>
+              </div>
+            </div>
+
+            <div class="action-group move-actions">
+              <span class="action-label">Áthelyezés</span>
+              <div class="move-row">
+                <input class="form-control form-control-sm" type="datetime-local" [(ngModel)]="moveValues[appointment.id]">
+                <button mat-stroked-button type="button" (click)="move(appointment.id)">Mozgat</button>
+              </div>
+            </div>
           </div>
         </div>
       </mat-card-content>

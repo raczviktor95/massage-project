@@ -44,7 +44,8 @@ export class MyBookingsComponent implements OnInit {
       pending: 'Visszaigazolásra vár',
       confirmed: 'Elfogadva',
       cancelled: 'Elutasítva',
-      completed: 'Teljesítve'
+      completed: 'Teljesítve',
+      no_show: 'Nem jelentél meg'
     };
     return labels[status];
   }

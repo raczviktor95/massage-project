@@ -1,0 +1,114 @@
+<main class="page">
+  <div class="articles-layout">
+    <section>
+      <h1>Cikkek</h1>
+      <mat-card>
+        <mat-card-content>
+          <form class="article-form" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Cím</mat-label>
+              <input matInput formControlName="title">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Rövid összefoglaló</mat-label>
+              <textarea matInput rows="2" maxlength="220" formControlName="summary"></textarea>
+            </mat-form-field>
+
+            <div class="image-picker">
+              <div class="image-preview" *ngIf="form.controls.imageUrl.value; else emptyImage">
+                <img [src]="form.controls.imageUrl.value" alt="">
+              </div>
+              <ng-template #emptyImage>
+                <div class="image-preview empty">
+                  <span class="material-symbols-outlined">image</span>
+                </div>
+              </ng-template>
+
+              <div class="image-actions">
+                <label class="upload-button">
+                  <span class="material-symbols-outlined">upload</span>
+                  Cikk kép feltöltése
+                  <input type="file" accept="image/*" (change)="onImageSelected($event)">
+                </label>
+                <button mat-button type="button" *ngIf="form.controls.imageUrl.value" (click)="removeImage()">Kép törlése</button>
+              </div>
+            </div>
+
+            <div class="editor-toolbar">
+              <button mat-stroked-button type="button" (click)="insertHtml('<h2>Alcím</h2>')">H2</button>
+              <button mat-stroked-button type="button" (click)="insertHtml('<p>Új bekezdés szövege.</p>')">P</button>
+              <button mat-stroked-button type="button" (click)="insertHtml('<ul><li>Listaelem</li></ul>')">Lista</button>
+              <button mat-stroked-button type="button" (click)="insertHtml('<strong>kiemelt szöveg</strong>')">Bold</button>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>HTML tartalom</mat-label>
+              <textarea matInput rows="10" formControlName="htmlContent"></textarea>
+            </mat-form-field>
+
+            <div class="row g-3">
+              <div class="col-sm-7">
+                <mat-form-field appearance="outline">
+                  <mat-label>Publikálás ideje</mat-label>
+                  <input matInput type="datetime-local" formControlName="publishedAtUtc">
+                </mat-form-field>
+              </div>
+              <div class="col-sm-5 article-active">
+                <mat-checkbox formControlName="active">Aktív</mat-checkbox>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                <span class="material-symbols-outlined">{{ editingArticle ? 'save' : 'add' }}</span>
+                {{ editingArticle ? 'Módosítás mentése' : 'Cikk létrehozása' }}
+              </button>
+              <button mat-button type="button" *ngIf="editingArticle" (click)="resetForm()">Mégse</button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <section>
+      <h2>Előnézet</h2>
+      <mat-card class="article-preview">
+        <img *ngIf="form.controls.imageUrl.value" [src]="form.controls.imageUrl.value" alt="">
+        <mat-card-content>
+          <h3>{{ form.controls.title.value || 'Cikk címe' }}</h3>
+          <p class="text-secondary">{{ form.controls.summary.value || 'Rövid összefoglaló jelenik meg itt.' }}</p>
+          <div class="html-preview" [innerHTML]="form.controls.htmlContent.value || '<p>A HTML tartalom előnézete itt lesz látható.</p>'"></div>
+        </mat-card-content>
+      </mat-card>
+
+      <h2 class="list-heading">Rögzített cikkek</h2>
+      <mat-card *ngIf="!articles.length">
+        <mat-card-content class="text-secondary">Nincs rögzített cikk.</mat-card-content>
+      </mat-card>
+
+      <mat-card class="article-item" *ngFor="let article of articles" [class.inactive]="!article.active">
+        <mat-card-content>
+          <div class="article-item-content">
+            <img *ngIf="article.imageUrl" [src]="article.imageUrl" alt="">
+            <div>
+              <strong>{{ article.title }}</strong>
+              <div class="small text-secondary">{{ article.publishedAtUtc | date:'yyyy. MM. dd. HH:mm' }}</div>
+              <p>{{ article.summary || 'Nincs összefoglaló.' }}</p>
+            </div>
+            <div class="item-actions">
+              <button mat-stroked-button type="button" (click)="edit(article)">
+                <span class="material-symbols-outlined">edit</span>
+                Módosítás
+              </button>
+              <button mat-stroked-button color="warn" type="button" (click)="delete(article)">
+                <span class="material-symbols-outlined">delete</span>
+                Törlés
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+</main>

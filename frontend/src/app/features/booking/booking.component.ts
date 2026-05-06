@@ -57,10 +57,10 @@ export class BookingComponent implements OnInit {
   readonly draft$ = this.bookingDraft.draft$;
 
   ngOnInit(): void {
-    this.bookingDraft.reset();
-    this.selectedIndex = 0;
+    const draft = this.bookingDraft.draft;
+    this.selectedIndex = this.stepIndexForDraft(draft);
     this.selectedDayKey = '';
-    this.calendarCursor = new Date();
+    this.calendarCursor = draft.startTime ? new Date(draft.startTime) : new Date();
 
     forkJoin({
       types: this.catalog.massageTypes$,
@@ -83,7 +83,17 @@ export class BookingComponent implements OnInit {
       return;
     }
 
-    this.bookingDraft.patch({ masseurUserId: masseur.userId, massageTypeId: type.id, step: 4 });
+    this.bookingDraft.patch({ masseurUserId: masseur.userId, massageTypeId: type.id, step: 3 });
+  }
+
+  continueFromMasseurSelection(): void {
+    const draft = this.bookingDraft.draft;
+    if (!draft.masseurUserId) {
+      this.snackBar.open('Válassz masszőrt a továbblépéshez.', 'OK', { duration: 3000 });
+      return;
+    }
+
+    this.bookingDraft.patch({ step: 4 });
     this.selectedIndex = 3;
   }
 
@@ -342,6 +352,22 @@ export class BookingComponent implements OnInit {
       availability.masseurId === masseurUserId
       && new Date(availability.startTime) <= start
       && new Date(availability.endTime) >= end);
+  }
+
+  private stepIndexForDraft(draft: BookingDraft): number {
+    if (draft.massageTypeId && draft.startTime && draft.masseurUserId) {
+      return 3;
+    }
+
+    if (draft.massageTypeId && draft.startTime) {
+      return 2;
+    }
+
+    if (draft.massageTypeId) {
+      return 1;
+    }
+
+    return 0;
   }
 
   private monthDays(typeId?: string): CalendarDay[] {

@@ -18,7 +18,10 @@
     <mat-card-content>
       <div class="booking-grid">
         <div>
-          <span class="status-chip" [class.confirmed]="appointment.status === 'confirmed'" [class.cancelled]="appointment.status === 'cancelled'">
+          <span
+            class="status-chip"
+            [class.confirmed]="appointment.status === 'confirmed'"
+            [class.cancelled]="appointment.status === 'cancelled' || appointment.status === 'no_show'">
             {{ statusText(appointment.status) }}
           </span>
           <strong class="d-block mt-2">{{ massageTypeName(appointment.massageTypeId) }}</strong>

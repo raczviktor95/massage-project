@@ -34,6 +34,7 @@ export class AdminMasseursComponent implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     phone: [''],
     description: [''],
+    imageUrl: [''],
     password: [''],
     active: [true]
   });
@@ -76,6 +77,7 @@ export class AdminMasseursComponent implements OnInit {
       email: masseur.email,
       phone: masseur.phone,
       description: masseur.description ?? '',
+      imageUrl: masseur.imageUrl ?? '',
       password: '',
       active: masseur.active
     });
@@ -106,9 +108,38 @@ export class AdminMasseursComponent implements OnInit {
       email: '',
       phone: '',
       description: '',
+      imageUrl: '',
       password: '',
       active: true
     });
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.snackBar.open('Csak képfájlt lehet feltölteni.', 'OK', { duration: 3000 });
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5_000_000) {
+      this.snackBar.open('A kép legfeljebb 5 MB lehet.', 'OK', { duration: 4000 });
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => this.form.controls.imageUrl.setValue(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
+  removeImage(): void {
+    this.form.controls.imageUrl.setValue('');
   }
 
   private load(): void {
@@ -126,6 +157,7 @@ export class AdminMasseursComponent implements OnInit {
       email: value.email.trim(),
       phone: value.phone.trim(),
       description: value.description.trim() || undefined,
+      imageUrl: value.imageUrl.trim() || undefined,
       password: value.password.trim() || undefined,
       active: value.active
     };

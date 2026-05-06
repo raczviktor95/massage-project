@@ -13,6 +13,8 @@ public sealed class AppointmentService : IAppointmentService
     private readonly IMongoCollection<Availability> _availabilities;
     private readonly IMongoCollection<MassageType> _massageTypes;
     private readonly IMongoCollection<Masseur> _masseurs;
+    private readonly IMongoCollection<User> _users;
+    private readonly IMongoCollection<Customer> _customers;
 
     public AppointmentService(IMongoRepository<Appointment> repository, IMongoDatabase database)
     {
@@ -21,9 +23,11 @@ public sealed class AppointmentService : IAppointmentService
         _availabilities = database.GetCollection<Availability>("availability");
         _massageTypes = database.GetCollection<MassageType>("massagetypes");
         _masseurs = database.GetCollection<Masseur>("masseur");
+        _users = database.GetCollection<User>("users");
+        _customers = database.GetCollection<Customer>("customers");
     }
 
-    public async Task<ServiceResult<List<Appointment>>> ListAsync(string userId, string role, CancellationToken cancellationToken)
+    public async Task<ServiceResult<List<AppointmentListItem>>> ListAsync(string userId, string role, CancellationToken cancellationToken)
     {
         await ExpirePendingAppointmentsAsync(cancellationToken);
 
@@ -35,7 +39,8 @@ public sealed class AppointmentService : IAppointmentService
         };
 
         var items = await _appointments.Find(filter).ToListAsync(cancellationToken);
-        return ServiceResult<List<Appointment>>.Success(items);
+        var enrichedItems = await EnrichAppointmentsWithCustomerDetailsAsync(items, cancellationToken);
+        return ServiceResult<List<AppointmentListItem>>.Success(enrichedItems);
     }
 
     public async Task<ServiceResult<Appointment>> GetByIdAsync(string id, string userId, string role, CancellationToken cancellationToken)
@@ -115,6 +120,108 @@ public sealed class AppointmentService : IAppointmentService
         return ServiceResult<Appointment>.Success(created);
     }
 
+    public async Task<ServiceResult<Appointment>> CreateByMasseurAsync(string masseurId, CreateManualAppointmentRequest request, CancellationToken cancellationToken)
+    {
+        await ExpirePendingAppointmentsAsync(cancellationToken);
+
+        var masseur = await _masseurs
+            .Find(x => x.UserId == masseurId && x.Active)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (masseur is null)
+        {
+            return ServiceResult<Appointment>.BadRequest("A masszor profil nem erheto el.");
+        }
+
+        var massageType = await _massageTypes
+            .Find(x => x.Id == request.MassageTypeId && x.Active)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (massageType is null || !(masseur.MassageTypeIds ?? []).Contains(request.MassageTypeId))
+        {
+            return ServiceResult<Appointment>.BadRequest("A valasztott masszazstipus ehhez a masszorhoz nem erheto el.");
+        }
+
+        var startTime = request.StartTime.ToUtc();
+        var endTime = startTime.AddMinutes(massageType.DurationMinutes);
+        if (startTime <= DateTime.UtcNow)
+        {
+            return ServiceResult<Appointment>.BadRequest("Csak jovobeli idopont veheto fel.");
+        }
+
+        var hasOverlap = await HasOverlapAsync(masseurId, startTime, endTime, null, cancellationToken);
+        if (hasOverlap)
+        {
+            return ServiceResult<Appointment>.Conflict("Erre az idosavra mar van foglalas.");
+        }
+
+        var customerUserId = request.CustomerUserId?.Trim();
+        var guestName = request.CustomerName?.Trim();
+        var guestPhone = request.CustomerPhone?.Trim();
+
+        var appointmentCustomerId = string.Empty;
+        string? appointmentGuestName = null;
+        string? appointmentGuestPhone = null;
+
+        if (!string.IsNullOrWhiteSpace(customerUserId))
+        {
+            var customerExists = await _customers
+                .Find(x => x.UserId == customerUserId)
+                .AnyAsync(cancellationToken);
+
+            if (!customerExists)
+            {
+                customerExists = await _users
+                    .Find(x => x.Id == customerUserId && x.Role == "customer")
+                    .AnyAsync(cancellationToken);
+            }
+
+            if (!customerExists)
+            {
+                return ServiceResult<Appointment>.BadRequest("A valasztott vendeg nem talalhato.");
+            }
+
+            appointmentCustomerId = customerUserId;
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(guestName) || string.IsNullOrWhiteSpace(guestPhone))
+            {
+                return ServiceResult<Appointment>.BadRequest("Kulso vendeghez nev es telefonszam szukseges.");
+            }
+
+            appointmentCustomerId = $"guest:{Guid.NewGuid():N}";
+            appointmentGuestName = guestName;
+            appointmentGuestPhone = guestPhone;
+        }
+
+        var appointment = new Appointment
+        {
+            CustomerId = appointmentCustomerId,
+            GuestName = appointmentGuestName,
+            GuestPhone = appointmentGuestPhone,
+            MasseurId = masseurId,
+            MassageTypeId = request.MassageTypeId,
+            StartTime = startTime,
+            EndTime = endTime,
+            Status = "confirmed"
+        };
+
+        var created = await _repository.CreateAsync(appointment, cancellationToken);
+
+        var availability = await _availabilities
+            .Find(x => x.MasseurId == masseurId && x.StartTime <= startTime && x.EndTime >= endTime)
+            .SortBy(x => x.StartTime)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (availability is not null)
+        {
+            await SplitAvailabilityAsync(availability, startTime, endTime, cancellationToken);
+        }
+
+        return ServiceResult<Appointment>.Success(created);
+    }
+
     public async Task<ServiceResult> UpdateAsync(string id, Appointment entity, string userId, string role, CancellationToken cancellationToken)
     {
         await ExpirePendingAppointmentsAsync(cancellationToken);
@@ -131,6 +238,8 @@ public sealed class AppointmentService : IAppointmentService
         }
 
         entity.CustomerId = appointment.CustomerId;
+        entity.GuestName = appointment.GuestName;
+        entity.GuestPhone = appointment.GuestPhone;
         entity.MasseurId = appointment.MasseurId;
         entity.MassageTypeId = appointment.MassageTypeId;
         entity.StartTime = appointment.StartTime;
@@ -241,6 +350,188 @@ public sealed class AppointmentService : IAppointmentService
         return deleted ? ServiceResult.Success() : ServiceResult.NotFound();
     }
 
+    private async Task<List<AppointmentListItem>> EnrichAppointmentsWithCustomerDetailsAsync(List<Appointment> appointments, CancellationToken cancellationToken)
+    {
+        if (appointments.Count == 0)
+        {
+            return [];
+        }
+
+        var customerIds = appointments
+            .Select(x => x.CustomerId)
+            .Where(id => !string.IsNullOrWhiteSpace(id) && !IsGuestCustomerId(id))
+            .Distinct()
+            .ToList();
+
+        var customerProfiles = customerIds.Count == 0
+            ? new List<Customer>()
+            : await _customers
+                .Find(Builders<Customer>.Filter.In(x => x.UserId, customerIds))
+                .ToListAsync(cancellationToken);
+
+        var users = customerIds.Count == 0
+            ? new List<User>()
+            : await _users
+                .Find(Builders<User>.Filter.In(x => x.Id, customerIds))
+                .ToListAsync(cancellationToken);
+
+        var customersByUserId = customerProfiles
+            .Where(customer => !string.IsNullOrWhiteSpace(customer.UserId))
+            .ToDictionary(customer => customer.UserId!, customer => customer);
+
+        var usersById = users
+            .Where(user => !string.IsNullOrWhiteSpace(user.Id))
+            .ToDictionary(user => user.Id!, user => user);
+
+        var guestPhones = appointments
+            .Select(x => NormalizePhone(x.GuestPhone))
+            .Where(phone => !string.IsNullOrWhiteSpace(phone))
+            .Distinct()
+            .ToList();
+
+        var noShowFilters = new List<FilterDefinition<Appointment>>();
+        if (customerIds.Count > 0)
+        {
+            noShowFilters.Add(Builders<Appointment>.Filter.And(
+                Builders<Appointment>.Filter.Eq(x => x.Status, "no_show"),
+                Builders<Appointment>.Filter.In(x => x.CustomerId, customerIds)));
+        }
+
+        if (guestPhones.Count > 0)
+        {
+            noShowFilters.Add(Builders<Appointment>.Filter.And(
+                Builders<Appointment>.Filter.Eq(x => x.Status, "no_show"),
+                Builders<Appointment>.Filter.In(x => x.GuestPhone, guestPhones)));
+        }
+
+        var noShows = noShowFilters.Count == 0
+            ? new List<Appointment>()
+            : await _appointments
+                .Find(Builders<Appointment>.Filter.Or(noShowFilters))
+                .ToListAsync(cancellationToken);
+
+        var noShowCountsByCustomerId = noShows
+            .Where(x => !IsGuestCustomerId(x.CustomerId))
+            .GroupBy(x => x.CustomerId)
+            .ToDictionary(group => group.Key, group => group.Count());
+
+        var noShowCountsByGuestPhone = noShows
+            .Select(x => new { Phone = NormalizePhone(x.GuestPhone) })
+            .Where(x => !string.IsNullOrWhiteSpace(x.Phone))
+            .GroupBy(x => x.Phone)
+            .ToDictionary(group => group.Key!, group => group.Count());
+
+        return appointments.Select(appointment =>
+        {
+            if (IsGuestCustomerId(appointment.CustomerId))
+            {
+                var guestPhone = appointment.GuestPhone ?? string.Empty;
+                return new AppointmentListItem
+                {
+                    Id = appointment.Id,
+                    CustomerId = appointment.CustomerId,
+                    MasseurId = appointment.MasseurId,
+                    MassageTypeId = appointment.MassageTypeId,
+                    StartTime = appointment.StartTime,
+                    EndTime = appointment.EndTime,
+                    Status = appointment.Status,
+                    ExpiresAtUtc = appointment.ExpiresAtUtc,
+                    Notes = appointment.Notes,
+                    CreatedAt = appointment.CreatedAt,
+                    UpdatedAt = appointment.UpdatedAt,
+                    CustomerName = appointment.GuestName ?? "Kulso vendeg",
+                    CustomerEmail = string.Empty,
+                    CustomerPhone = guestPhone,
+                    CustomerNoShowCount = noShowCountsByGuestPhone.GetValueOrDefault(NormalizePhone(guestPhone))
+                };
+            }
+
+            customersByUserId.TryGetValue(appointment.CustomerId, out var customerProfile);
+            usersById.TryGetValue(appointment.CustomerId, out var customerUser);
+            var profileName = $"{customerProfile?.FirstName} {customerProfile?.LastName}".Trim();
+
+            return new AppointmentListItem
+            {
+                Id = appointment.Id,
+                CustomerId = appointment.CustomerId,
+                MasseurId = appointment.MasseurId,
+                MassageTypeId = appointment.MassageTypeId,
+                StartTime = appointment.StartTime,
+                EndTime = appointment.EndTime,
+                Status = appointment.Status,
+                ExpiresAtUtc = appointment.ExpiresAtUtc,
+                Notes = appointment.Notes,
+                CreatedAt = appointment.CreatedAt,
+                UpdatedAt = appointment.UpdatedAt,
+                CustomerName = !string.IsNullOrWhiteSpace(profileName)
+                    ? profileName
+                    : customerUser?.Username ?? "Ismeretlen vendeg",
+                CustomerEmail = customerProfile?.Email ?? customerUser?.Email ?? string.Empty,
+                CustomerPhone = customerProfile?.Phone ?? string.Empty,
+                CustomerNoShowCount = noShowCountsByCustomerId.GetValueOrDefault(appointment.CustomerId)
+            };
+        }).ToList();
+    }
+
+    private static bool IsGuestCustomerId(string? customerId) =>
+        customerId?.StartsWith("guest:", StringComparison.OrdinalIgnoreCase) == true;
+
+    private static string NormalizePhone(string? phone) =>
+        phone?.Trim() ?? string.Empty;
+
+    private async Task<List<AppointmentListItem>> EnrichAppointmentsAsync(List<Appointment> appointments, CancellationToken cancellationToken)
+    {
+        if (appointments.Count == 0)
+        {
+            return [];
+        }
+
+        var customerIds = appointments
+            .Select(x => x.CustomerId)
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct()
+            .ToList();
+
+        var customers = await _users
+            .Find(Builders<User>.Filter.In(x => x.Id, customerIds))
+            .ToListAsync(cancellationToken);
+
+        var customersById = customers
+            .Where(customer => !string.IsNullOrWhiteSpace(customer.Id))
+            .ToDictionary(customer => customer.Id!, customer => customer);
+
+        var noShows = await _appointments
+            .Find(x => customerIds.Contains(x.CustomerId) && x.Status == "no_show")
+            .ToListAsync(cancellationToken);
+
+        var noShowCounts = noShows
+            .GroupBy(x => x.CustomerId)
+            .ToDictionary(group => group.Key, group => group.Count());
+
+        return appointments.Select(appointment =>
+        {
+            customersById.TryGetValue(appointment.CustomerId, out var customer);
+
+            return new AppointmentListItem
+            {
+                Id = appointment.Id,
+                CustomerId = appointment.CustomerId,
+                MasseurId = appointment.MasseurId,
+                MassageTypeId = appointment.MassageTypeId,
+                StartTime = appointment.StartTime,
+                EndTime = appointment.EndTime,
+                Status = appointment.Status,
+                ExpiresAtUtc = appointment.ExpiresAtUtc,
+                Notes = appointment.Notes,
+                CreatedAt = appointment.CreatedAt,
+                UpdatedAt = appointment.UpdatedAt,
+                CustomerName = customer?.Username ?? "Ismeretlen vendég",
+                CustomerEmail = customer?.Email ?? string.Empty,
+                CustomerNoShowCount = noShowCounts.GetValueOrDefault(appointment.CustomerId)
+            };
+        }).ToList();
+    }
+
     private async Task<bool> HasOverlapAsync(string masseurId, DateTime startTime, DateTime endTime, string? excludedAppointmentId, CancellationToken cancellationToken)
     {
         return await _appointments.Find(x =>
@@ -303,6 +594,18 @@ public sealed class AppointmentService : IAppointmentService
     private async Task ReleaseAvailabilityAsync(Appointment appointment, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
+        var alreadyReleased = await _availabilities
+            .Find(x =>
+                x.MasseurId == appointment.MasseurId
+                && x.StartTime == appointment.StartTime
+                && x.EndTime == appointment.EndTime)
+            .AnyAsync(cancellationToken);
+
+        if (alreadyReleased)
+        {
+            return;
+        }
+
         await _availabilities.InsertOneAsync(new Availability
         {
             MasseurId = appointment.MasseurId,

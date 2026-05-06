@@ -16,6 +16,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   username: string;
   email: string;
+  phone: string;
   password: string;
   confirmPassword: string;
   role: 'customer';
@@ -25,6 +26,7 @@ export interface MassageType {
   id: string;
   name: string;
   description?: string;
+  imageUrl?: string;
   durationMinutes: number;
   price: number | { $numberDecimal: string };
   active: boolean;
@@ -38,8 +40,19 @@ export interface Masseur {
   email: string;
   phone: string;
   description?: string;
+  imageUrl?: string;
   massageTypeIds?: string[];
   active: boolean;
+}
+
+export interface Customer {
+  id?: string;
+  userId?: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  notes?: string;
 }
 
 export interface ApplicationSettings {
@@ -55,8 +68,24 @@ export interface AdminMasseurRequest {
   email: string;
   phone: string;
   description?: string;
+  imageUrl?: string;
   password?: string;
   active: boolean;
+}
+
+export interface MasseurProfileRequest {
+  description?: string;
+  imageUrl?: string;
+}
+
+export interface Article {
+  id: string;
+  title: string;
+  summary?: string;
+  htmlContent: string;
+  imageUrl?: string;
+  active: boolean;
+  publishedAtUtc: string;
 }
 
 export interface Availability {
@@ -67,11 +96,13 @@ export interface Availability {
   notes?: string;
 }
 
-export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
+export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no_show';
 
 export interface Appointment {
   id: string;
   customerId: string;
+  guestName?: string;
+  guestPhone?: string;
   masseurId: string;
   massageTypeId: string;
   startTime: string;
@@ -79,6 +110,18 @@ export interface Appointment {
   status: AppointmentStatus;
   expiresAtUtc?: string;
   notes?: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  customerNoShowCount?: number;
+}
+
+export interface ManualAppointmentRequest {
+  customerUserId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  massageTypeId: string;
+  startTime: string;
 }
 
 export interface BookingDraft {

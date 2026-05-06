@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from './api.service';
-import { MassageType, Masseur } from '../models/api.models';
+import { Article, MassageType, Masseur, MasseurProfileRequest } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
@@ -39,18 +39,20 @@ export class CatalogService {
     return this.api.put<void>('/masseur-profile/description', { description });
   }
 
+  updateMyMasseurProfile(profile: MasseurProfileRequest): Observable<void> {
+    return this.api.put<void>('/masseur-profile', profile);
+  }
+
   updateMyMasseurMassageTypes(massageTypeIds: string[]): Observable<void> {
     return this.api.put<void>('/masseur-profile/massage-types', { massageTypeIds });
   }
 
   readonly massageTypes$ = this.api.get<MassageType[]>('/massage-types').pipe(
-    map((items) => items.filter((item) => item.active)),
-    shareReplay({ bufferSize: 1, refCount: true })
+    map((items) => items.filter((item) => item.active))
   );
 
   readonly masseurs$ = this.api.get<Masseur[]>('/masseurs').pipe(
-    map((items) => items.filter((item) => item.active && item.userId)),
-    shareReplay({ bufferSize: 1, refCount: true })
+    map((items) => items.filter((item) => item.active && item.userId))
   );
 
   readonly activeMasseur$ = this.masseurs$.pipe(
@@ -60,7 +62,10 @@ export class CatalogService {
         throw new Error('Nincs aktív masszőr beállítva.');
       }
       return masseur;
-    }),
-    shareReplay({ bufferSize: 1, refCount: true })
+    })
+  );
+
+  readonly articles$ = this.api.get<Article[]>('/articles').pipe(
+    map((items) => items.filter((item) => item.active))
   );
 }

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AdminMasseurRequest, ApplicationSettings, Masseur } from '../models/api.models';
+import { AdminMasseurRequest, ApplicationSettings, Article, Masseur } from '../models/api.models';
 import { ApiService } from './api.service';
 
 @Injectable({ providedIn: 'root' })
@@ -29,5 +29,21 @@ export class AdminService {
 
   deleteMasseur(id: string): Observable<void> {
     return this.api.delete<void>(`/masseurs/admin/${id}`);
+  }
+
+  listArticles(): Observable<Article[]> {
+    return this.api.get<Article[]>('/articles/admin');
+  }
+
+  createArticle(article: Omit<Article, 'id'>): Observable<Article> {
+    return this.api.post<Article>('/articles', article);
+  }
+
+  updateArticle(id: string, article: Omit<Article, 'id'>): Observable<void> {
+    return this.api.put<void>(`/articles/${id}`, article);
+  }
+
+  deleteArticle(id: string): Observable<void> {
+    return this.api.delete<void>(`/articles/${id}`);
   }
 }

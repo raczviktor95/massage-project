@@ -1,0 +1,26 @@
+# Build outputs
+bin/
+obj/
+dist/
+.angular/
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+frontend/ng-serve.log
+frontend/ng-serve.err.log
+
+# Local environment files
+.env
+.env.*
+
+# IDE/editor
+.vs/
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -84,10 +84,23 @@ public static class SeedData
             .Select(id => id!)
             .ToList();
 
+        // The standalone Mongo seed may add extra test types; keep them instead of
+        // narrowing the profile back to only the startup demo records.
+        var existingDemoMasseurTypeIds = await masseurs
+            .Find(x => x.Email == DemoMasseurEmail)
+            .Project(x => x.MassageTypeIds)
+            .FirstOrDefaultAsync(cancellationToken) ?? [];
+
+        var assignedMassageTypeIds = existingDemoMasseurTypeIds
+            .Concat(demoMassageTypeIds)
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct()
+            .ToList();
+
         await masseurs.UpdateOneAsync(
             x => x.Email == DemoMasseurEmail,
             Builders<Masseur>.Update
-                .Set(x => x.MassageTypeIds, demoMassageTypeIds)
+                .Set(x => x.MassageTypeIds, assignedMassageTypeIds)
                 .Set(x => x.UpdatedAt, now),
             cancellationToken: cancellationToken);
 

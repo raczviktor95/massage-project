@@ -1,0 +1,55 @@
+{
+  "title": "Mai promptok",
+  "date": "2026-05-06",
+  "description": "A 2026. majus 6-i beszelgetesben elhangzott felhasznaloi promptok idorendi sorrendben.",
+  "prompts": [
+    {
+      "index": 1,
+      "text": "a képeket adatbázisban tárold"
+    },
+    {
+      "index": 2,
+      "text": "A mai feladatok:\nA felhasználóknak a foglalásai magyar dátum formátumban jelenjenek meg.\nA felhasználok a masszőröket 1-5 csillagig értekelhetik  és hozzászólást írhatnak, A főoldalon jelenítsd meg az értékeléseket és teszteld is le ezeket"
+    },
+    {
+      "index": 3,
+      "text": "most semmi nem működik"
+    },
+    {
+      "index": 4,
+      "text": "a regusztrát felhasználó felhasználó egy külön menüpontban tudja az értékelést küldeni"
+    },
+    {
+      "index": 5,
+      "text": "a csillagok legxyenek jobban láthatók és illjenek jobban a projektbe"
+    },
+    {
+      "index": 6,
+      "text": "Ha sokáig nem vagyok az oldalon a token lejár de az oldal nem dob ki"
+    },
+    {
+      "index": 7,
+      "text": "valamiért a feltöltött kép mindig eltűik"
+    },
+    {
+      "index": 8,
+      "text": "az értékelések lentre legyenek igazítva, csinálj random felhasználókat kb 1000 db-t és értekelgesd a masszőröket random értelmes szövegekkel"
+    },
+    {
+      "index": 9,
+      "text": "most a nem regisztárált csak a logint tudja behozni, ő neki tudnia kell a fogalást elindítani és a főoldalt megtekinteni"
+    },
+    {
+      "index": 10,
+      "text": "gyorsan módosítsd úgy, hogy Demo masszornek 5 csillagos legyen az értékelése"
+    },
+    {
+      "index": 11,
+      "text": "a foglalások csak a mai nap és azutánig jelenjenek meg"
+    },
+    {
+      "index": 12,
+      "text": "mentsd ki a docs mappába a promtokat amiket ma beszéltünk"
+    }
+  ]
+}

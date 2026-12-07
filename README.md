@@ -164,3 +164,5 @@ A unit job .NET 8 SDK-val visszaállítja a függőségeket, lefordítja a solut
 Mindhárom job hibánál megbuktatja a pipeline-t. A futás végén a rendelkezésre álló teszteredményeket akkor is megpróbálja feltölteni, ha egy ellenőrzés hibázott. A GitHub Actions futás oldalán az Artifacts résznél a unit-tests, mongodb-expiry és compose-recovery csomagok tölthetők le. A megőrzési idő 14 nap, ezért a beadáshoz kiválasztott végső bizonyítékokat tartósan is el kell menteni.
 
 Az Ubuntu 24.04 runner Dockerét használjuk. Az evidence/ci mappa a futás közben keletkezik. A workflow csak olvasási jogosultságot kér a repositoryhoz. A helyi parancsokat és a workflow szintaxisát ellenőriztem, az első GitHubon futó pipeline eredményét a változtatások feltöltése után lehet ellenőrizni.
+
+A 2026. december 7-i automatikus GitHubos ellenőrzésben mindhárom job sikerült, és mindhárom artifact feltöltődött. A vizsgált forráscommit 25705264. [Sikeres CI-futás](https://github.com/raczviktor95/massage-project/actions/runs/47904921310). Az összefoglaló az evidence/day02/github-ci-success.json fájlban található.

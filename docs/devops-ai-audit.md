@@ -34,3 +34,5 @@ Az AI a 16 unit tesztet és a 10 MongoDB-s ellenőrzést sikeresen lefuttatta he
 ## 2026. december 7. – GitHubos CI ellenőrzés
 
 Az első GitHub-futásban a unit és MongoDB-integrációs job sikerült. A Compose-jobban a Tee-Object relatív naplóútvonala a teszt ideiglenes munkamappájára oldódott fel. A workflow naplóútvonalát az AI a GITHUB_WORKSPACE alapján abszolút útvonalra javította. Az új futás eredményét külön ellenőrzöm.
+
+A 25705264 commit push eseményére indult új futás mindhárom jobja sikeres lett a GitHub Ubuntu 24.04 runnerén. Mindhárom artifact feltöltődött. A futás URL-jét, a vizsgált commitot, a jobok eredményét és az artifactok lenyomatát az AI elmentette az evidence/day02/github-ci-success.json fájlba. A párhuzamos kézi futást az automatikus push-futás a workflow beállítása szerint megszakította.

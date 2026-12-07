@@ -1,0 +1,47 @@
+{
+  "checkedCommit": "25705264a8aae1763194ae27280a8f83989d361b",
+  "url": "https://github.com/raczviktor95/massage-project/actions/runs/47904921310",
+  "event": "push",
+  "conclusion": "success",
+  "completedAt": "2026-12-07T19:57:09Z",
+  "jobs": [
+    {
+      "name": "Backend build and unit tests",
+      "id": 146926961362,
+      "conclusion": "success"
+    },
+    {
+      "name": "Clean Compose build and recovery",
+      "id": 146927611232,
+      "conclusion": "success"
+    },
+    {
+      "name": "MongoDB expiry integration",
+      "id": 146927611404,
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16099460322,
+      "name": "compose-recovery",
+      "digest": "sha256:4079f2db3a09ae57113aad8cd93dc47d03b0b4ebf3f1be81356073ceeafa36ea",
+      "expiresAt": "2026-12-21T19:57:04Z"
+    },
+    {
+      "id": 16098262469,
+      "name": "mongodb-expiry",
+      "digest": "sha256:8fcf4efe846248b722dce21a3e03f4a64321736520165c1712bbad62f3a03f27",
+      "expiresAt": "2026-12-21T19:55:51Z"
+    },
+    {
+      "id": 16097217631,
+      "name": "unit-tests",
+      "digest": "sha256:ee30043ccabe8ca233b45ef8e2a9f4fa3353b4aa7b3d1123eb7913b17eef59c2",
+      "expiresAt": "2026-12-21T19:54:54Z"
+    }
+  ],
+  "composeProof": [
+    "2026-12-07T19:57:03.4703124Z PASS clean startup, authenticated booking, outage, recovery and booking persistence"
+  ]
+}

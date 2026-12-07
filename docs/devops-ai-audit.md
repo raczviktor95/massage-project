@@ -30,3 +30,7 @@ Az AI készítette és futtatta a helyi Compose-próbát. A külön liveness és
 Az AI elkészítette a GitHub Actions workflow-t. A unit, MongoDB-integrációs és Compose-helyreállítási ellenőrzéseket külön job futtatja. A jobok feltöltik az eredményeket és hiba esetén sikertelennek jelzik a futást.
 
 Az AI a 16 unit tesztet és a 10 MongoDB-s ellenőrzést sikeresen lefuttatta helyben. Az actionlint a workflow-t hibamentesnek találta. A Compose-próbát a CI-hez megadott eredménymappával is ellenőrizte. Ezek helyi ellenőrzések, a GitHub által futtatott pipeline eredménye a feltöltés után vizsgálható.
+
+## 2026. december 7. – GitHubos CI ellenőrzés
+
+Az első GitHub-futásban a unit és MongoDB-integrációs job sikerült. A Compose-jobban a Tee-Object relatív naplóútvonala a teszt ideiglenes munkamappájára oldódott fel. A workflow naplóútvonalát az AI a GITHUB_WORKSPACE alapján abszolút útvonalra javította. Az új futás eredményét külön ellenőrzöm.

@@ -57,7 +57,7 @@ jobs:
         run: |
           New-Item evidence/ci/expiry -ItemType Directory -Force | Out-Null
           & ./scripts/Test-AppointmentExpiry.ps1 -EvidenceDirectory evidence/ci/expiry |
-            Tee-Object evidence/ci/expiry/console.txt
+            Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'evidence/ci/expiry/console.txt')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -88,7 +88,7 @@ jobs:
         run: |
           New-Item evidence/ci/compose -ItemType Directory -Force | Out-Null
           & ./scripts/Test-ComposeRecovery.ps1 -EvidenceDirectory evidence/ci/compose |
-            Tee-Object evidence/ci/compose/console.txt
+            Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'evidence/ci/compose/console.txt')
       - uses: actions/upload-artifact@v4
         if: always()
         with:

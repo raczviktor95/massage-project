@@ -1,0 +1,14 @@
+services:
+  database:
+    container_name: !reset null
+    image: ${COMPOSE_PROJECT_NAME}-mongo
+    ports: !reset []
+  backend:
+    container_name: !reset null
+    ports: !override ["127.0.0.1::5000"]
+  frontend:
+    container_name: !reset null
+    ports: !override ["127.0.0.1::80"]
+  mongo-express:
+    container_name: !reset null
+    ports: !reset []

@@ -28,5 +28,10 @@ public sealed class Appointment : MongoDocument
 
     public DateTime? ExpiresAtUtc { get; set; }
 
+    // Internal recovery marker; clients must not control the expiry workflow.
+    [System.Text.Json.Serialization.JsonIgnore]
+    [BsonIgnoreIfDefault]
+    public bool ExpiryReleasePending { get; set; }
+
     public string? Notes { get; set; }
 }

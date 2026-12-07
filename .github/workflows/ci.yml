@@ -1,0 +1,98 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  unit:
+    name: Backend build and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore massage-project.sln
+      - run: dotnet build massage-project.sln -c Release --no-restore
+      - run: dotnet test tests/MassageProject.UnitTests -c Release --no-build --logger trx --results-directory evidence/ci/unit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-tests
+          path: evidence/ci/unit/
+          retention-days: 14
+          if-no-files-found: warn
+
+  expiry:
+    name: MongoDB expiry integration
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Run isolated MongoDB checks
+        run: |
+          New-Item evidence/ci/expiry -ItemType Directory -Force | Out-Null
+          & ./scripts/Test-AppointmentExpiry.ps1 -EvidenceDirectory evidence/ci/expiry |
+            Tee-Object evidence/ci/expiry/console.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mongodb-expiry
+          path: evidence/ci/expiry/
+          retention-days: 14
+          if-no-files-found: warn
+
+  compose:
+    name: Clean Compose build and recovery
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Show container tooling
+        run: |
+          docker version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          docker compose version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build frontend and backend, book and recover
+        run: |
+          New-Item evidence/ci/compose -ItemType Directory -Force | Out-Null
+          & ./scripts/Test-ComposeRecovery.ps1 -EvidenceDirectory evidence/ci/compose |
+            Tee-Object evidence/ci/compose/console.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-recovery
+          path: evidence/ci/compose/
+          retention-days: 14
+          if-no-files-found: warn

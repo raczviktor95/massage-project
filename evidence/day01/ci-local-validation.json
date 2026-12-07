@@ -1,0 +1,10 @@
+{
+  "checkedUtc": "2026-12-06T16:53:30.0043738Z",
+  "environment": "local Windows PowerShell, Docker Desktop",
+  "unitTestsPassed": 16,
+  "mongoIntegrationChecksPassed": 10,
+  "composeRecoveryPassed": true,
+  "actionlintPassed": true,
+  "githubHostedRunVerified": false,
+  "workflowSha256": "ccb553a86a3831c16ce902d38bd946852b39154658a8db4a6c25d7d44e268d51"
+}

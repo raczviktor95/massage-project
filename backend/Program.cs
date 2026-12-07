@@ -73,6 +73,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddOptions<AppointmentExpirySettings>()
+    .Bind(builder.Configuration.GetSection(AppointmentExpirySettings.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<AppointmentExpiryProcessor>();
+builder.Services.AddHostedService<AppointmentExpiryWorker>();
 builder.Services.AddSingleton<IMongoDatabase>(sp =>
 {
     var settings = sp.GetRequiredService<IOptions<MongoSettings>>().Value;
@@ -108,6 +115,23 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/readyz", async (IMongoDatabase database, CancellationToken aborted) =>
+{
+    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(aborted);
+    timeout.CancelAfter(TimeSpan.FromSeconds(2));
+    try
+    {
+        await database.RunCommandAsync<MongoDB.Bson.BsonDocument>(
+            new MongoDB.Bson.BsonDocument("ping", 1), cancellationToken: timeout.Token);
+        return Results.Ok(new { status = "ready" });
+    }
+    catch (Exception ex) when (!aborted.IsCancellationRequested &&
+        (ex is MongoException or TimeoutException or OperationCanceledException))
+    {
+        return Results.Json(new { status = "not-ready" }, statusCode: 503);
+    }
+});
 app.MapGet("/", () => Results.Redirect("/swagger"));
 
 using (var scope = app.Services.CreateScope())

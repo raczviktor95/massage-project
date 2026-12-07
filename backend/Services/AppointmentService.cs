@@ -29,8 +29,6 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<ServiceResult<List<AppointmentListItem>>> ListAsync(string userId, string role, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var filter = role switch
         {
             "admin" => Builders<Appointment>.Filter.Empty,
@@ -46,8 +44,6 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<ServiceResult<Appointment>> GetByIdAsync(string id, string userId, string role, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var appointment = await _repository.GetByIdAsync(id, cancellationToken);
         if (appointment is null)
         {
@@ -61,8 +57,6 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<ServiceResult<Appointment>> CreateAsync(string customerId, CreateAppointmentRequest request, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var massageType = await _massageTypes
             .Find(x => x.Id == request.MassageTypeId && x.Active)
             .FirstOrDefaultAsync(cancellationToken);
@@ -89,7 +83,7 @@ public sealed class AppointmentService : IAppointmentService
         }
 
         var availability = await _availabilities
-            .Find(x => x.MasseurId == request.MasseurId && x.StartTime <= startTime && x.EndTime >= endTime)
+            .Find(BookingAvailability.Covering(request.MasseurId, startTime, endTime))
             .SortBy(x => x.StartTime)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -123,8 +117,6 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<ServiceResult<Appointment>> CreateByMasseurAsync(string masseurId, CreateManualAppointmentRequest request, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var masseur = await _masseurs
             .Find(x => x.UserId == masseurId && x.Active)
             .FirstOrDefaultAsync(cancellationToken);
@@ -211,7 +203,7 @@ public sealed class AppointmentService : IAppointmentService
         var created = await _repository.CreateAsync(appointment, cancellationToken);
 
         var availability = await _availabilities
-            .Find(x => x.MasseurId == masseurId && x.StartTime <= startTime && x.EndTime >= endTime)
+            .Find(BookingAvailability.Covering(masseurId, startTime, endTime))
             .SortBy(x => x.StartTime)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -225,8 +217,6 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<ServiceResult> UpdateAsync(string id, Appointment entity, string userId, string role, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var appointment = await _repository.GetByIdAsync(id, cancellationToken);
         if (appointment is null)
         {
@@ -247,14 +237,17 @@ public sealed class AppointmentService : IAppointmentService
         entity.EndTime = appointment.EndTime;
         entity.ExpiresAtUtc = appointment.ExpiresAtUtc;
 
-        var updated = await _repository.UpdateAsync(id, entity, cancellationToken);
-        return updated ? ServiceResult.Success() : ServiceResult.NotFound();
+        entity.Id = appointment.Id;
+        entity.CreatedAt = appointment.CreatedAt;
+        entity.UpdatedAt = DateTime.UtcNow;
+        var updated = await _appointments.ReplaceOneAsync(
+            EditableSnapshot(appointment), entity, cancellationToken: cancellationToken);
+        return updated.MatchedCount > 0 ? ServiceResult.Success()
+            : ServiceResult.Conflict("A foglalas megvaltozott vagy lejart. Frissitsd az adatokat.");
     }
 
     public async Task<ServiceResult> ChangeStatusAsync(string id, string status, string userId, string role, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var appointment = await _repository.GetByIdAsync(id, cancellationToken);
         if (appointment is null)
         {
@@ -276,20 +269,18 @@ public sealed class AppointmentService : IAppointmentService
                 .Unset(x => x.ExpiresAtUtc)
                 .Set(x => x.UpdatedAt, DateTime.UtcNow);
 
-        var updateResult = await _appointments.UpdateOneAsync(x => x.Id == id, update, cancellationToken: cancellationToken);
+        var updateResult = await _appointments.UpdateOneAsync(EditableSnapshot(appointment), update, cancellationToken: cancellationToken);
         var updated = updateResult.ModifiedCount > 0;
         if (status == "cancelled" && updated)
         {
             await ReleaseAvailabilityAsync(appointment, cancellationToken);
         }
 
-        return updated ? ServiceResult.Success() : ServiceResult.NotFound();
+        return updated ? ServiceResult.Success() : ServiceResult.Conflict("A foglalas megvaltozott vagy lejart. Frissitsd az adatokat.");
     }
 
     public async Task<ServiceResult> MoveAsync(string id, MoveAppointmentRequest request, string userId, string role, CancellationToken cancellationToken)
     {
-        await ExpirePendingAppointmentsAsync(cancellationToken);
-
         var appointment = await _repository.GetByIdAsync(id, cancellationToken);
         if (appointment is null)
         {
@@ -323,15 +314,30 @@ public sealed class AppointmentService : IAppointmentService
             return ServiceResult.Conflict("Erre az idosavra mar van foglalas.");
         }
 
-        await ReleaseAvailabilityAsync(appointment, cancellationToken);
+        if (appointment.ExpiryReleasePending ||
+            (appointment.Status == "pending" && appointment.ExpiresAtUtc <= DateTime.UtcNow))
+        {
+            return ServiceResult.Conflict("A foglalas lejart; varj a feldolgozasra, majd frissitsd az adatokat.");
+        }
 
+        var snapshot = EditableSnapshot(appointment);
+        var originalInterval = new Appointment
+        {
+            MasseurId = appointment.MasseurId, StartTime = appointment.StartTime, EndTime = appointment.EndTime
+        };
         appointment.StartTime = startTime;
         appointment.EndTime = endTime;
         appointment.Status = "pending";
         appointment.ExpiresAtUtc = DateTime.UtcNow.AddHours(24);
 
-        var updated = await _repository.UpdateAsync(id, appointment, cancellationToken);
-        return updated ? ServiceResult.Success() : ServiceResult.NotFound();
+        appointment.UpdatedAt = DateTime.UtcNow;
+        var updated = await _appointments.ReplaceOneAsync(snapshot, appointment, cancellationToken: cancellationToken);
+        if (updated.MatchedCount == 0)
+        {
+            return ServiceResult.Conflict("A foglalas megvaltozott vagy lejart. Frissitsd az adatokat.");
+        }
+        await ReleaseAvailabilityAsync(originalInterval, cancellationToken);
+        return ServiceResult.Success();
     }
 
     public async Task<ServiceResult> DeleteAsync(string id, string userId, string role, CancellationToken cancellationToken)
@@ -347,8 +353,9 @@ public sealed class AppointmentService : IAppointmentService
             return ServiceResult.Forbid();
         }
 
-        var deleted = await _repository.DeleteAsync(id, cancellationToken);
-        return deleted ? ServiceResult.Success() : ServiceResult.NotFound();
+        var deleted = await _appointments.DeleteOneAsync(EditableSnapshot(appointment), cancellationToken);
+        return deleted.DeletedCount > 0 ? ServiceResult.Success()
+            : ServiceResult.Conflict("A foglalas megvaltozott vagy lejart. Frissitsd az adatokat.");
     }
 
     private async Task<List<AppointmentListItem>> EnrichAppointmentsWithCustomerDetailsAsync(List<Appointment> appointments, CancellationToken cancellationToken)
@@ -538,7 +545,7 @@ public sealed class AppointmentService : IAppointmentService
         return await _appointments.Find(x =>
                 x.Id != excludedAppointmentId
                 && x.MasseurId == masseurId
-                && x.Status != "cancelled"
+                && (x.Status != "cancelled" || x.ExpiryReleasePending)
                 && x.StartTime < endTime
                 && x.EndTime > startTime)
             .AnyAsync(cancellationToken);
@@ -576,39 +583,16 @@ public sealed class AppointmentService : IAppointmentService
         }
     }
 
-    private async Task ExpirePendingAppointmentsAsync(CancellationToken cancellationToken)
+    private static FilterDefinition<Appointment> EditableSnapshot(Appointment appointment)
     {
         var now = DateTime.UtcNow;
-        var expired = await _appointments
-            .Find(x => x.Status == "pending" && x.ExpiresAtUtc != null && x.ExpiresAtUtc <= now)
-            .ToListAsync(cancellationToken);
-
-        if (expired.Count == 0)
-        {
-            return;
-        }
-
-        var releasedAvailabilities = expired.Select(appointment => new Availability
-        {
-            MasseurId = appointment.MasseurId,
-            StartTime = appointment.StartTime,
-            EndTime = appointment.EndTime,
-            Notes = "Lejart foglalasi idosav",
-            CreatedAt = now,
-            UpdatedAt = now
-        }).ToList();
-
-        await _availabilities.InsertManyAsync(releasedAvailabilities, cancellationToken: cancellationToken);
-
-        var expiredIds = expired.Select(appointment => appointment.Id).ToList();
-        var update = Builders<Appointment>.Update
-            .Set(x => x.Status, "cancelled")
-            .Set(x => x.UpdatedAt, now);
-
-        await _appointments.UpdateManyAsync(
-            Builders<Appointment>.Filter.In(x => x.Id, expiredIds),
-            update,
-            cancellationToken: cancellationToken);
+        var id = appointment.Id;
+        var status = appointment.Status;
+        var updatedAt = appointment.UpdatedAt;
+        return Builders<Appointment>.Filter.Where(x =>
+            x.Id == id && x.Status == status && x.UpdatedAt == updatedAt
+            && !x.ExpiryReleasePending
+            && (x.Status != "pending" || x.ExpiresAtUtc == null || x.ExpiresAtUtc > now));
     }
 
     private async Task ReleaseAvailabilityAsync(Appointment appointment, CancellationToken cancellationToken)

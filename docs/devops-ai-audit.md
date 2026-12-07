@@ -1,0 +1,32 @@
+# DevOps AI-audit
+
+## 2026. december 6. – Foglalások lejáratának háttérfeldolgozása
+
+Az AI-t a meglévő kód átnézésére, a háttérfolyamat megírására, a tesztek elkészítésére és futtatására, valamint a dokumentálásra használtam. A kódot és az alábbi ellenőrzéseket az AI eszközökkel végezte el; ezeket nem állítom saját kézi futtatásnak.
+
+| Javaslat / döntés | Elfogadás és ellenőrzés |
+| --- | --- |
+| A lejáratot külön, időzített háttérszolgáltatás kezelje. | Elfogadtam. A teszt HTTP-kérés nélkül elindítja a workert, és ellenőrzi a foglalás lemondását. |
+| Félbeszakadt felszabadításnál maradjon tartós jelölés. | Elfogadtam. Valódi MongoDB-írási hibával megszakított feldolgozás után a következő kör sikeresen befejezi a műveletet. |
+| Az újrapróbálkozás ugyanazt a szabad időpontot kezelje. | Elfogadtam. Ismételt futás, már megírt intervallum és újrafoglalás után sem keletkezik plusz időpont a tesztben. |
+| A lejáró foglalás és a felhasználói módosítás ne írja felül egymást csendben. | Elfogadtam. A határidő utáni visszaigazolás és a félkész felszabadítás alatti módosítások ütközést adnak, a határidő előtti visszaigazolás működik. |
+
+Az első tesztfuttatásban az AI által készített tesztadatok véletlenül ugyanarra az időpontra tettek egy visszaigazolt és egy lejáró foglalást. Az újrafoglalási ellenőrzés helyesen elbukott. A tesztadatokat külön időpontokra javította; az üzleti ellenőrzést nem kapcsolta ki.
+
+Bizonyítékok: [futási napló](../evidence/day01/appointment-expiry.log), [eredmény és forráshashek](../evidence/day01/appointment-expiry.json). A [működési leírás](background-expiry.md) rögzíti az egypéldányos működés korlátját. A több API-példányos biztonságot vagy a teljes projekt minden beadási feltételének teljesülését ezekből a tesztekből nem állítom.
+
+## 2026. december 6. – Foglalási unit tesztek
+
+Az AI a két foglalási lekérdezés közös feltételét emelte ki és tesztelte xUnittal. A kilenc eset lefedi a pontos illeszkedést, a határokon túlnyúló kezelést és a másik masszőrhöz tartozó időpontot. Az AI futtatásában mind a kilenc teszt sikerült. A MongoDB-s integrációs ellenőrzést is újrafuttatta, így a módosított lekérdezést a tényleges adatbáziskezelővel is kipróbálta.
+
+A jogosultsági unit tesztekhez az AI Moq segítségével helyettesítette az adatbázisréteget. Öt szerepkör- és tulajdonosesetet, valamint két elutasított törlést ellenőrzött. Az utóbbiaknál a teszt azt is vizsgálja, hogy csak olvasás történt. A teljes unit tesztcsomagban mind a 16 eset sikerült.
+
+## 2026. december 6. – Compose és adatmegmaradás
+
+Az AI készítette és futtatta a helyi Compose-próbát. A külön liveness és readiness végpontot az adatbázis leállításával ellenőrizte. Az első foglalási kísérlet HTTP 400-at adott, mert a teszt egyetlen masszázstípus-azonosító helyett listát küldött. A szkript javítása után új, üres volume-mal a vendég sikeresen foglalt. Az újraépítés után másik adatbázis-konténerből ugyanazt a foglalást olvasta vissza. A tényleges státuszkódok és azonosítók a [futási eredményben](../evidence/day01/compose-recovery.json) találhatók.
+
+## 2026. december 6. – CI-pipeline
+
+Az AI elkészítette a GitHub Actions workflow-t. A unit, MongoDB-integrációs és Compose-helyreállítási ellenőrzéseket külön job futtatja. A jobok feltöltik az eredményeket és hiba esetén sikertelennek jelzik a futást.
+
+Az AI a 16 unit tesztet és a 10 MongoDB-s ellenőrzést sikeresen lefuttatta helyben. Az actionlint a workflow-t hibamentesnek találta. A Compose-próbát a CI-hez megadott eredménymappával is ellenőrizte. Ezek helyi ellenőrzések, a GitHub által futtatott pipeline eredménye a feltöltés után vizsgálható.

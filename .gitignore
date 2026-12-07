@@ -24,3 +24,9 @@ frontend/ng-serve.err.log
 # OS
 Thumbs.db
 .DS_Store
+
+# Selected automated verification evidence
+!evidence/day01/appointment-expiry.log
+
+# CI runs are downloadable GitHub Actions artifacts
+evidence/ci/

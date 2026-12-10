@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -35,6 +35,7 @@ interface CalendarDay {
   standalone: true,
   imports: [NgFor, NgIf, AsyncPipe, DatePipe, RouterLink, MatButtonModule, MatCardModule, MatStepperModule, MatSnackBarModule, BackButtonComponent],
   templateUrl: './booking.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './booking.component.scss'
 })
 export class BookingComponent implements OnInit {

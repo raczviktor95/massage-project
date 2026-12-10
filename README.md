@@ -5,7 +5,7 @@ Teljes web-rendszer masszazs idopontfoglalashoz: MongoDB adatbazis, ASP.NET Core
 ## Technologia
 
 - Backend: ASP.NET Core 8 Web API, JWT Bearer autentikacio, Swagger
-- Frontend: Angular 18, Angular Material, Bootstrap, SCSS
+- Frontend: Angular 22, Angular Material, Bootstrap, SCSS
 - Adatbazis: MongoDB 8
 - Kontenerizalas: Docker Compose
 
@@ -14,6 +14,7 @@ Teljes web-rendszer masszazs idopontfoglalashoz: MongoDB adatbazis, ASP.NET Core
 Elso inditas a repository gyokerebol:
 
 ```powershell
+pwsh -File scripts/Initialize-LocalSecrets.ps1
 docker compose up --build
 ```
 
@@ -34,6 +35,7 @@ Ha teljesen tiszta adatbazissal szeretned ujrainditani a demot:
 
 ```powershell
 docker compose down -v
+pwsh -File scripts/Initialize-LocalSecrets.ps1
 docker compose up --build
 ```
 
@@ -75,6 +77,7 @@ docker compose up database mongo-express
 2. Backend inditasa:
 
 ```powershell
+$env:Jwt__SecretKeyFile = (Resolve-Path .secrets/jwt-signing-key).Path
 cd backend
 dotnet run
 ```
@@ -166,3 +169,7 @@ Mindhárom job hibánál megbuktatja a pipeline-t. A futás végén a rendelkez�
 Az Ubuntu 24.04 runner Dockerét használjuk. Az evidence/ci mappa a futás közben keletkezik. A workflow csak olvasási jogosultságot kér a repositoryhoz. A helyi parancsokat és a workflow szintaxisát ellenőriztem, az első GitHubon futó pipeline eredményét a változtatások feltöltése után lehet ellenőrizni.
 
 A 2026. december 7-i automatikus GitHubos ellenőrzésben mindhárom job sikerült, és mindhárom artifact feltöltődött. A vizsgált forráscommit 25705264. [Sikeres CI-futás](https://github.com/raczviktor95/massage-project/actions/runs/47904921310). Az összefoglaló az evidence/day02/github-ci-success.json fájlban található.
+
+## Biztonsági vizsgálat és helyi kiadás
+
+A JWT-kulcs külön, Gitből kizárt fájlban van. Az első Compose-indítás előtt futtatom a scripts/Initialize-LocalSecrets.ps1 parancsot. A biztonsági kapuk, SBOM-ok és helyi kiadások leírása a [biztonsági dokumentációban](docs/security-and-artifacts.md) található.

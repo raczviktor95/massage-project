@@ -28,6 +28,10 @@ services:
         condition: service_healthy
   backend:
     build: ./backend
+    environment:
+      Jwt__SecretKeyFile: /run/secrets/jwt_signing_key
+    secrets:
+      - jwt_signing_key
     container_name: backend
     restart: unless-stopped
     ports:
@@ -45,3 +49,7 @@ services:
       - backend
 volumes:
   mongo_data:
+
+secrets:
+  jwt_signing_key:
+    file: ./.secrets/jwt-signing-key

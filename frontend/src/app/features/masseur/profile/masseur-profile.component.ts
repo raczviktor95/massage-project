@@ -1,6 +1,6 @@
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -15,6 +15,7 @@ import { CatalogService } from '../../../core/services/catalog.service';
   standalone: true,
   imports: [NgIf, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSnackBarModule],
   templateUrl: './masseur-profile.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './masseur-profile.component.scss'
 })
 export class MasseurProfileComponent implements OnInit {

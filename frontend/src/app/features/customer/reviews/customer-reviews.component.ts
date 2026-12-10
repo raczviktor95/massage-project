@@ -1,6 +1,6 @@
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,6 +29,7 @@ import { MasseurReviewService } from '../../../core/services/masseur-review.serv
     MatSnackBarModule
   ],
   templateUrl: './customer-reviews.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './customer-reviews.component.scss'
 })
 export class CustomerReviewsComponent implements OnInit {

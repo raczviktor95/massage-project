@@ -51,6 +51,15 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.Configure<MongoSettings>(builder.Configuration.GetSection(MongoSettings.SectionName));
+var signingKeyFile = builder.Configuration["Jwt:SecretKeyFile"];
+if (!string.IsNullOrWhiteSpace(signingKeyFile))
+{
+    builder.Configuration["Jwt:SecretKey"] = File.ReadAllText(signingKeyFile).Trim();
+}
+if (Encoding.UTF8.GetByteCount(builder.Configuration["Jwt:SecretKey"] ?? "") < 32)
+{
+    throw new InvalidOperationException("Set Jwt__SecretKeyFile to a signing key file containing at least 32 bytes.");
+}
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
 
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();

@@ -45,6 +45,8 @@ try {
     }
 } finally { Pop-Location }
 
+& (Join-Path $root 'scripts/Initialize-LocalSecrets.ps1') -Directory (Join-Path $snapshot '.secrets')
+
 Push-Location $snapshot
 try {
     $cfg = (Compose config --format json) -join "`n" | ConvertFrom-Json

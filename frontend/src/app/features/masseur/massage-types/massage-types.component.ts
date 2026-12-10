@@ -1,6 +1,6 @@
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +31,7 @@ type MassageTypePayload = Omit<MassageType, 'id'>;
     MatSnackBarModule
   ],
   templateUrl: './massage-types.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './massage-types.component.scss'
 })
 export class MassageTypesComponent implements OnInit {

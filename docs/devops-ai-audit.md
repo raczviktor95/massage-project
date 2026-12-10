@@ -36,3 +36,15 @@ Az AI a 16 unit tesztet és a 10 MongoDB-s ellenőrzést sikeresen lefuttatta he
 Az első GitHub-futásban a unit és MongoDB-integrációs job sikerült. A Compose-jobban a Tee-Object relatív naplóútvonala a teszt ideiglenes munkamappájára oldódott fel. A workflow naplóútvonalát az AI a GITHUB_WORKSPACE alapján abszolút útvonalra javította. Az új futás eredményét külön ellenőrzöm.
 
 A 25705264 commit push eseményére indult új futás mindhárom jobja sikeres lett a GitHub Ubuntu 24.04 runnerén. Mindhárom artifact feltöltődött. A futás URL-jét, a vizsgált commitot, a jobok eredményét és az artifactok lenyomatát az AI elmentette az evidence/day02/github-ci-success.json fájlba. A párhuzamos kézi futást az automatikus push-futás a workflow beállítása szerint megszakította.
+
+## 2026. december 10. – Függőségek, image-ek és titokkezelés
+
+Az AI az npm audit 87 találata alapján javasolta az Angular frissítését, amit engedélyeztem. Az új csomagfeloldás, az npm ci és a build után a böngészős próba észrevette, hogy az Angular 22 alapértelmezett változáskövetése miatt a feliratkozásból betöltött mezők nem jelennek meg. A hivatalos migrációk és a Zone-alapú működés beállítása után a kezeléstípusok és a foglalási összesítő is megjelentek.
+
+Az AI frissítette a backend függőségeit, a futtató image-ek csomagjait és a scanner által jelzett MongoDB-segédprogramokat. A csomagok és image-ek eredményeit tényleges auditokkal és Trivy-vizsgálatokkal ellenőrizte. A kiadási kapu a kezdeti találatoknál valóban megbukott, a célzott javítások után mindhárom image átment. Nem vezetett be kivétellistát.
+
+A JWT-kulcsot helyi generátor állítja elő. Az AI nem írta ki a kulcsot a beszélgetésbe, és a titokfájlt a Git kizárja. A külön secretet és a nem root API-t az új Compose-foglalási és helyreállítási próba ellenőrizte.
+
+Az automatikus jóváhagyási ellenőrzés a GHCR-publikálást beállító workflow-írást elutasította, mert a konkrét cél még nem volt engedélyezve. A megerősítésnél csak vizsgálatot és helyi image-eket választottam. Az elkészült workflow ezt a választást követi.
+
+A futtatásokat, a kódmódosításokat és a dokumentációt az AI készítette eszközökkel. A működés, a pontos verziók, a kiadási kapu és az ellenőrzések korlátai a security-and-artifacts.md fájlban szerepelnek.

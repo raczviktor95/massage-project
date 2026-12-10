@@ -1,0 +1,16 @@
+{
+  "project": "massage-check-bcf91a5930e34d869e90407f5f3c243b",
+  "startedUtc": "2026-12-10T21:11:10.8215140Z",
+  "frontend": 200,
+  "readyBefore": 200,
+  "bookingBefore": "6b1b15980c19a3f193993433",
+  "containerBefore": "48feb6fe8a403f6ce3c7b5cc4fdb708254a684b35e7114606554551b9e9f954e",
+  "liveDuringOutage": 200,
+  "readyDuringOutage": 503,
+  "readyAfterRecovery": 200,
+  "readyAfterRebuild": 200,
+  "bookingAfter": "6b1b15980c19a3f193993433",
+  "containerAfter": "92c3148d899eebe1d6a887d484b3cbad722baee62fbd7715703616d5de2a975d",
+  "volume": "massage-check-bcf91a5930e34d869e90407f5f3c243b_mongo_data",
+  "passed": true
+}

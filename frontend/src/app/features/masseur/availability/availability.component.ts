@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,6 +24,7 @@ interface AvailabilityDay {
   standalone: true,
   imports: [NgFor, NgIf, DatePipe, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSnackBarModule],
   templateUrl: './availability.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './availability.component.scss'
 })
 export class AvailabilityComponent implements OnInit {

@@ -1,0 +1,317 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:41136cd1-0754-432c-9799-21016a5cad6d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-10T21:13:18.072Z",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "11.12.1"
+      }
+    ],
+    "component": {
+      "bom-ref": "massage-frontend@0.1.0",
+      "type": "library",
+      "name": "frontend",
+      "version": "0.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/massage-frontend@0.1.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        }
+      ],
+      "externalReferences": []
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@angular/cdk@22.3.3",
+      "type": "library",
+      "name": "@angular/cdk",
+      "version": "22.3.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40angular/cdk@22.3.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/cdk/-/cdk-22.3.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ef027485c7106178a03b9367d673e801133886802b5a92bb8e4263d25c612307a5f52231464a0a0eee643fabbb3b6930f0429ee51e13155bd1150ef91fe861e8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/forms@22.3.3",
+      "type": "library",
+      "name": "@angular/forms",
+      "version": "22.3.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40angular/forms@22.3.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/forms/-/forms-22.3.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b5acf1fb17a131fda34177b1f9d9778cea3bc9a8d4bc9d152d37e4236c22ab6faf988f4b12fb3855395204bd766864275e479acca3920ec9e68710112db1d4d3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/material@22.3.3",
+      "type": "library",
+      "name": "@angular/material",
+      "version": "22.3.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40angular/material@22.3.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/material/-/material-22.3.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c1d367a4c3ea1729c2d1144e60b1194029eba6551ba827c75856fc264aca2aab07f94df89dbd1b1415f66426b7222f9628795d5330b389786b122a7283ee1644"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/platform-browser-dynamic@22.3.3",
+      "type": "library",
+      "name": "@angular/platform-browser-dynamic",
+      "version": "22.3.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40angular/platform-browser-dynamic@22.3.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/platform-browser-dynamic/-/platform-browser-dynamic-22.3.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d9c483ab0c25e9de15239f94a155e9daed40c00041badc17028d598142237c40750e3b4cb4b5c8bd25c1e6c3ab7be4a66d01024e6b8c4b222d6431ac784ef07e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@angular/router@22.3.3",
+      "type": "library",
+      "name": "@angular/router",
+      "version": "22.3.3",
+      "scope": "required",
+      "purl": "pkg:npm/%40angular/router@22.3.3",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@angular/router/-/router-22.3.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "852c0bd011f9a2859444aca58802de743cdb04694cc62afac411995d419513adc36eea1bb6f5efa487600e0dbbfb1a8084a46a73f69c2fea82a630eaf8533197"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@popperjs/core@2.11.8",
+      "type": "library",
+      "name": "@popperjs/core",
+      "version": "2.11.8",
+      "scope": "required",
+      "purl": "pkg:npm/%40popperjs/core@2.11.8",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@popperjs/core/-/core-2.11.8.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f5b2dd1a92c0ab9fdb06661a7c18c63006742c6ef016b19017e38a1734dbcb1c6a8039ca15c668d98a886cb7043b4aa2a76d1e3b6a474d8beba57960fcfa0e8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@standard-schema/spec@1.1.0",
+      "type": "library",
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40standard-schema/spec@1.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "976685cb98c02e19e21b91e0aab0fa8d72e2feb516acabea37fa89c7aca826c80a85b95577e8aaa94e110976af9bf8cf8adc83a394c2bca327a632a73ab8b2d3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "bootstrap@5.3.9",
+      "type": "library",
+      "name": "bootstrap",
+      "version": "5.3.9",
+      "scope": "required",
+      "purl": "pkg:npm/bootstrap@5.3.9",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "db4714d2b71fc3c59dc6d55b99f53ec53d848ef553c3d468aff87542f77b0d70ae8d183c38ef667410ac9931dd2457f706e69d981349b6022e517b01a92924ff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "massage-frontend@0.1.0",
+      "dependsOn": [
+        "@angular/cdk@22.3.3",
+        "@angular/forms@22.3.3",
+        "@angular/material@22.3.3",
+        "@angular/platform-browser-dynamic@22.3.3",
+        "@angular/router@22.3.3",
+        "bootstrap@5.3.9"
+      ]
+    },
+    {
+      "ref": "@angular/cdk@22.3.3",
+      "dependsOn": [
+        "@angular/forms@22.3.3"
+      ]
+    },
+    {
+      "ref": "@angular/forms@22.3.3",
+      "dependsOn": [
+        "@standard-schema/spec@1.1.0"
+      ]
+    },
+    {
+      "ref": "@angular/material@22.3.3",
+      "dependsOn": [
+        "@angular/cdk@22.3.3",
+        "@angular/forms@22.3.3"
+      ]
+    },
+    {
+      "ref": "@angular/platform-browser-dynamic@22.3.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "@angular/router@22.3.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "@popperjs/core@2.11.8",
+      "dependsOn": []
+    },
+    {
+      "ref": "@standard-schema/spec@1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "bootstrap@5.3.9",
+      "dependsOn": [
+        "@popperjs/core@2.11.8"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,6 +17,7 @@ import { AdminService } from '../../../core/services/admin.service';
   standalone: true,
   imports: [NgFor, NgIf, ReactiveFormsModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSnackBarModule],
   templateUrl: './admin-masseurs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-masseurs.component.scss'
 })
 export class AdminMasseursComponent implements OnInit {

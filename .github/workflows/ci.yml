@@ -96,3 +96,62 @@ jobs:
           path: evidence/ci/compose/
           retention-days: 14
           if-no-files-found: warn
+
+  dependencies:
+    name: Dependency security gate
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - run: dotnet restore backend/MassageProject.Api.csproj
+      - run: ./scripts/Test-Dependencies.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-security
+          path: evidence/ci/dependencies/*.json
+          retention-days: 14
+
+  images:
+    name: Image security ${{ matrix.service }}
+    needs: [unit, expiry, compose, dependencies]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, frontend, database]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - name: Build, inventory and security gate
+        run: |
+          $image = "massage-${env:SERVICE}:sha-$env:GITHUB_SHA"
+          & ./scripts/Test-ContainerImage.ps1 -Service $env:SERVICE -Image $image
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-security-${{ matrix.service }}
+          path: evidence/ci/images/*.json
+          retention-days: 14

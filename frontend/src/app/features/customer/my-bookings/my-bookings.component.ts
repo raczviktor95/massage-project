@@ -1,5 +1,5 @@
 import { DatePipe, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -12,6 +12,7 @@ import { CatalogService } from '../../../core/services/catalog.service';
   standalone: true,
   imports: [NgFor, NgIf, DatePipe, MatButtonModule, MatCardModule],
   templateUrl: './my-bookings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './my-bookings.component.scss'
 })
 export class MyBookingsComponent implements OnInit {

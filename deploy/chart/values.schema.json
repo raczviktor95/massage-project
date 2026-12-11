@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["environment", "imageVersion", "nodePort", "storageSize", "jwtSecretName", "databaseHost"],
+  "properties": {
+    "environment": { "type": "string", "enum": ["staging", "production-like"] },
+    "imageVersion": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$" },
+    "nodePort": { "type": "integer", "minimum": 30000, "maximum": 32767 },
+    "storageSize": { "type": "string", "pattern": "^[1-9][0-9]*(Mi|Gi)$" },
+    "jwtSecretName": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+    "databaseHost": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" }
+  }
+}

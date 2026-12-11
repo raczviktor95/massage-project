@@ -48,3 +48,13 @@ A JWT-kulcsot helyi generátor állítja elő. Az AI nem írta ki a kulcsot a be
 Az automatikus jóváhagyási ellenőrzés a GHCR-publikálást beállító workflow-írást elutasította, mert a konkrét cél még nem volt engedélyezve. A megerősítésnél csak vizsgálatot és helyi image-eket választottam. Az elkészült workflow ezt a választást követi.
 
 A futtatásokat, a kódmódosításokat és a dokumentációt az AI készítette eszközökkel. A működés, a pontos verziók, a kiadási kapu és az ellenőrzések korlátai a security-and-artifacts.md fájlban szerepelnek.
+
+## 2026. december 11. – Elkülönített telepítés és rollback
+
+Az AI a külön kind-klasztert, a Helm-chartot és az automatizált telepítési próbát készítette el. Az infrastruktúrát a kind.yaml és a chart írja le. A helyi eszközök hivatalos letöltéseit ellenőrzőösszeggel ellenőrizte.
+
+Az első node-image verzió nem volt publikálva. A kind hivatalos kiadási listája alapján digesttel rögzített Kubernetes 1.34.11-re és azonos verziójú kubectlre javította. A Helm 4 alapértelmezett server-side frissítése ütközött az API Recreate stratégiájával, mert megmaradt egy RollingUpdate-mező. A telepítő explicit client-side Helm-frissítést használ, ezt a sikeres frissítési és rollback-próba is ellenőrizte.
+
+A teszt külön kötetet, tokeneket és foglalásokat igazol a két környezetben. Stagingben a beépített új verzió és a pod tényleges image-azonosítója is változik. A szándékosan hibás production-like adatbáziscím miatt a kiadás nem válik kész állapotúvá. A rollback az eredeti image-et és ugyanazt a kötetet állítja vissza, a foglalások pedig megmaradnak. A végleges bizonyítékok az evidence/day04 mappában találhatók.
+
+A futtatásokat és módosításokat az AI végezte eszközökkel. A helyi klaszter és a namespace-ek működése a kubernetes-environments.md dokumentumban van leírva, a hálózati és adatmegőrzési korlátokkal együtt.

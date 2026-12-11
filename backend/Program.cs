@@ -1,3 +1,4 @@
+using System.Reflection;
 using MassageProject.Api.Data;
 using MassageProject.Api.Security;
 using MassageProject.Api.Services;
@@ -124,6 +125,12 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+var releaseVersion = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "development";
+app.MapGet("/release", () => Results.Ok(new
+{
+    version = releaseVersion,
+    environment = builder.Configuration["APP_DEPLOYMENT_ENV"] ?? "local"
+}));
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 app.MapGet("/readyz", async (IMongoDatabase database, CancellationToken aborted) =>
 {

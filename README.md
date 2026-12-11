@@ -173,3 +173,7 @@ A 2026. december 7-i automatikus GitHubos ellenőrzésben mindhárom job sikerü
 ## Biztonsági vizsgálat és helyi kiadás
 
 A JWT-kulcs külön, Gitből kizárt fájlban van. Az első Compose-indítás előtt futtatom a scripts/Initialize-LocalSecrets.ps1 parancsot. A biztonsági kapuk, SBOM-ok és helyi kiadások leírása a [biztonsági dokumentációban](docs/security-and-artifacts.md) található.
+
+## Kubernetes-környezetek
+
+A staging webfelület a http://localhost:18080 címen, a production-like környezet a http://localhost:18081 címen érhető el a külön kind-klaszter indítása után. Saját adatbázisuk, PVC-jük és JWT-kulcsuk van. A chart, a helyi telepítés és az automatizált hibás kiadás/rollback próba a [telepítési leírásban](docs/kubernetes-environments.md) található.

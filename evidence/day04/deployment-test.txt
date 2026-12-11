@@ -1,0 +1,106 @@
+Image: "massage-backend:local-20261210-r3" with ID "sha256:63f6b459e04c5d48a46f96089780a71b94d73a4eff745c08142f8fe73c7f3d49" found to be already present on all nodes.
+Image: "massage-frontend:local-20261210-r3" with ID "sha256:f9273da9134c9d862c60207927cbfa15f0d0385b49b62a24ec6f7234ac531ce0" found to be already present on all nodes.
+Image: "massage-database:local-20261210-r3" with ID "sha256:ae512d6d217293ae674fecee92aa4c9c8aec8802ab0de199964167c843c5e952" found to be already present on all nodes.
+Local signing key is ready.
+secret/jwt-signing-key unchanged
+==> Linting C:\Users\raczv\Desktop\susu\git\massage-project\deploy\chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Release "massage" has been upgraded. Happy Helming!
+NAME: massage
+LAST DEPLOYED: Fri Dec 11 21:20:08 2026
+NAMESPACE: staging
+STATUS: deployed
+REVISION: 6
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NAME                            READY   STATUS      RESTARTS   AGE
+pod/backend-7d8f68f4c5-wmdr9    1/1     Running     0          12s
+pod/database-0                  1/1     Running     0          12s
+pod/frontend-7ccc777c7f-btbdr   0/1     Completed   0          4m52s
+pod/frontend-88576b64-82dn9     1/1     Running     0          13s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-database-0   Bound    pvc-451af225-a3e9-42c1-9e9a-9c83edff29dc   2Gi        RWO            standard       <unset>                 11m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.119.251   <none>        5000/TCP       11m
+service/database   ClusterIP   10.96.233.142   <none>        27017/TCP      11m
+service/frontend   NodePort    10.96.188.149   <none>        80:30080/TCP   11m
+Image: "massage-backend:local-20261210-r3" with ID "sha256:63f6b459e04c5d48a46f96089780a71b94d73a4eff745c08142f8fe73c7f3d49" found to be already present on all nodes.
+Image: "massage-frontend:local-20261210-r3" with ID "sha256:f9273da9134c9d862c60207927cbfa15f0d0385b49b62a24ec6f7234ac531ce0" found to be already present on all nodes.
+Image: "massage-database:local-20261210-r3" with ID "sha256:ae512d6d217293ae674fecee92aa4c9c8aec8802ab0de199964167c843c5e952" found to be already present on all nodes.
+Local signing key is ready.
+secret/jwt-signing-key unchanged
+==> Linting C:\Users\raczv\Desktop\susu\git\massage-project\deploy\chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Release "massage" has been upgraded. Happy Helming!
+NAME: massage
+LAST DEPLOYED: Fri Dec 11 21:20:22 2026
+NAMESPACE: production-like
+STATUS: deployed
+REVISION: 5
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NAME                           READY   STATUS    RESTARTS   AGE
+pod/backend-75f5d97747-kwc5z   1/1     Running   0          3m35s
+pod/database-0                 1/1     Running   0          3m35s
+pod/frontend-88576b64-c2sts    1/1     Running   0          10m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-database-0   Bound    pvc-4f5e8273-a8c7-4fb1-8890-67152a1b88f2   2Gi        RWO            standard       <unset>                 10m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.118.241   <none>        5000/TCP       10m
+service/database   ClusterIP   10.96.32.229    <none>        27017/TCP      10m
+service/frontend   NodePort    10.96.174.24    <none>        80:30081/TCP   10m
+PASS environments use different persistent volumes
+PASS staging token is rejected by production-like
+PASS staging booking is absent from production-like
+Image: "massage-backend:local-20261211-r1" with ID "sha256:47a5903e51abfca3235726c37c99aff142116ef8fe9545bc4543b8b3ab9202c0" found to be already present on all nodes.
+Image: "massage-frontend:local-20261211-r1" with ID "sha256:a0ac89731fdb37cec1e56eb9c39eaef49e6a0e086ac93b059a283c0ec3c0b767" found to be already present on all nodes.
+Image: "massage-database:local-20261211-r1" with ID "sha256:fe759564c521040ecdddb2ef7775675b8f0ddd296f7722f5a560bea95d2f18d9" found to be already present on all nodes.
+Local signing key is ready.
+secret/jwt-signing-key unchanged
+==> Linting C:\Users\raczv\Desktop\susu\git\massage-project\deploy\chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Release "massage" has been upgraded. Happy Helming!
+NAME: massage
+LAST DEPLOYED: Fri Dec 11 21:20:54 2026
+NAMESPACE: staging
+STATUS: deployed
+REVISION: 7
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NAME                            READY   STATUS      RESTARTS   AGE
+pod/backend-6cd8bffc48-qppvj    1/1     Running     0          10s
+pod/database-0                  1/1     Running     0          10s
+pod/frontend-7ccc777c7f-cztbl   1/1     Running     0          11s
+pod/frontend-88576b64-82dn9     0/1     Completed   0          58s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-database-0   Bound    pvc-451af225-a3e9-42c1-9e9a-9c83edff29dc   2Gi        RWO            standard       <unset>                 12m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.119.251   <none>        5000/TCP       12m
+service/database   ClusterIP   10.96.233.142   <none>        27017/TCP      12m
+service/frontend   NodePort    10.96.188.149   <none>        80:30080/TCP   12m
+PASS staging serves the candidate compiled version
+PASS staging runs a different API image
+PASS staging upgrade leaves production-like on its original image
+level=WARN msg="upgrade failed" name=massage error="resource Deployment/production-like/backend not ready. status: InProgress, message: Available: 0/1\nresource Deployment/production-like/frontend not ready. status: InProgress, message: Pending termination: 1\ncontext deadline exceeded"
+Error: UPGRADE FAILED: resource Deployment/production-like/backend not ready. status: InProgress, message: Available: 0/1
+resource Deployment/production-like/frontend not ready. status: InProgress, message: Pending termination: 1
+context deadline exceeded
+PASS invalid database configuration fails the promotion
+PASS invalid release does not become ready
+Rollback was a success! Happy Helming!
+PASS rollback restores the original API image
+PASS rollback retains the production-like volume
+PASS staging upgrade retains its volume
+PASS environment isolation, candidate deployment, failed promotion, rollback and booking persistence

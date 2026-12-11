@@ -1,0 +1,7 @@
+environment: staging
+imageVersion: local-20261210-r3
+nodePort: 30080
+storageSize: 2Gi
+jwtSecretName: jwt-signing-key
+
+databaseHost: database

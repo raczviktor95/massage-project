@@ -1,0 +1,3 @@
+environment: production-like
+nodePort: 30081
+imageVersion: local-20261210-r3

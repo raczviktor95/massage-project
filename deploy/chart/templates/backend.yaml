@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: { app: backend }
+  ports: [{ port: 5000, targetPort: 5000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  strategy: { type: Recreate, rollingUpdate: null }
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      initContainers:
+        - name: wait-for-database
+          image: massage-database:{{ .Values.imageVersion }}
+          imagePullPolicy: Never
+          command: ["sh", "-c", "until mongosh --host database --quiet --eval 'quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)'; do sleep 2; done"]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: "1", memory: 256Mi }
+      containers:
+        - name: backend
+          image: massage-backend:{{ .Values.imageVersion }}
+          imagePullPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1654
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          env:
+            - { name: MongoDb__ConnectionString, value: "mongodb://{{ .Values.databaseHost }}:27017" }
+            - { name: MongoDb__DatabaseName, value: "massage_project" }
+            - { name: Jwt__SecretKeyFile, value: /run/secrets/jwt/key }
+            - { name: APP_DEPLOYMENT_ENV, value: {{ .Values.environment | quote }} }
+            - { name: APP_RELEASE, value: {{ .Values.imageVersion | quote }} }
+          ports: [{ containerPort: 5000 }]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          startupProbe:
+            httpGet: { path: /healthz, port: 5000 }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /healthz, port: 5000 }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /readyz, port: 5000 }
+            timeoutSeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - { name: jwt, mountPath: /run/secrets/jwt, readOnly: true }
+      volumes:
+        - name: jwt
+          secret:
+            secretName: {{ .Values.jwtSecretName }}

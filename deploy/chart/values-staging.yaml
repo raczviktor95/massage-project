@@ -1,0 +1,3 @@
+environment: staging
+nodePort: 30080
+imageVersion: local-20261211-r1

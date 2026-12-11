@@ -32,3 +32,5 @@ Thumbs.db
 evidence/ci/
 
 .secrets/
+
+.local/

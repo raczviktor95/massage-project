@@ -10,7 +10,13 @@ $folder = [IO.Path]::GetFullPath((Join-Path $root $EvidenceDirectory))
 [IO.Directory]::CreateDirectory($folder) | Out-Null
 Push-Location $root
 try {
-    & docker build --pull --tag $Image --label "org.opencontainers.image.source=https://github.com/raczviktor95/massage-project" "./$Service"
+    $version = $Image.Split(':')[-1]
+    $buildArguments = @('build', '--pull', '--tag', $Image,
+        '--label', 'org.opencontainers.image.source=https://github.com/raczviktor95/massage-project',
+        '--label', "org.opencontainers.image.version=$version")
+    if ($Service -eq 'backend') { $buildArguments += @('--build-arg', "APP_RELEASE=$version") }
+    $buildArguments += "./$Service"
+    & docker @buildArguments
     if ($LASTEXITCODE) { throw 'Image build failed' }
     $identity = & docker image inspect $Image --format '{{json .}}' | ConvertFrom-Json
     $identity | Select-Object Id,RepoTags,Created | ConvertTo-Json -Depth 3 |

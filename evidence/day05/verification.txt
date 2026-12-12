@@ -1,0 +1,33 @@
+Local signing key is ready.
+secret/jwt-signing-key unchanged
+Local signing key is ready.
+secret/jwt-signing-key unchanged
+PASS Git baseline automatically deployed
+PASS new Git commit automatically deploys the compiled release
+PASS staging promotion leaves production-like unchanged
+PASS booking field retained: id
+PASS booking field retained: customerId
+PASS booking field retained: masseurId
+PASS booking field retained: massageTypeId
+PASS booking field retained: startTime
+PASS booking field retained: endTime
+PASS booking field retained: status
+PASS self-heal restores frontend replicas from 2 to the Git value 1
+PASS Git revert automatically restores the baseline release
+PASS booking field retained: id
+PASS booking field retained: customerId
+PASS booking field retained: masseurId
+PASS booking field retained: massageTypeId
+PASS booking field retained: startTime
+PASS booking field retained: endTime
+PASS booking field retained: status
+PASS staging PVC retained across promotions and revert
+PASS production-like image and PVC unchanged
+PASS booking field retained: id
+PASS booking field retained: customerId
+PASS booking field retained: masseurId
+PASS booking field retained: massageTypeId
+PASS booking field retained: startTime
+PASS booking field retained: endTime
+PASS booking field retained: status
+PASS Git polling, release promotion, drift self-heal, Git revert and booking persistence

@@ -1,0 +1,5 @@
+{
+  "sourceTree": "94f6b45f3e3677322308b3c5c02fad3e85d172e7",
+  "runtimeTestsSourceTree": "e26669188df2205075bc065788a3ca9d0c646208",
+  "note": "Final export additionally includes the secret scanner, CI and documentation changes; application source and Compose runtime inputs match the passing reproduction export."
+}

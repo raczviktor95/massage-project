@@ -1,0 +1,15 @@
+PASS source database backup verified while application writers were paused
+PASS corrupted backup rejected before creating restore resources
+PASS all restored collections, BSON documents, indexes and options match the backup
+PASS recovery API runs the original source image
+PASS isolated restored API is reachable
+PASS restored booking field retained: id
+PASS restored booking field retained: customerId
+PASS restored booking field retained: masseurId
+PASS restored booking field retained: massageTypeId
+PASS restored booking field retained: startTime
+PASS restored booking field retained: endTime
+PASS restored booking field retained: status
+PASS source booking is still available
+PASS isolated backup/restore and real API booking check in 17.63 seconds; source preserved and temporary namespace removed
+PASS recorded isolated recovery time meets the 5 minute lab target

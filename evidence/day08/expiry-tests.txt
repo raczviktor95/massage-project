@@ -1,0 +1,11 @@
+PASS expired booking cancelled and its exact interval released
+PASS unexpired, confirmed and undated bookings preserved
+PASS repeated and concurrent local calls do not duplicate availability
+PASS released interval can be booked again and is not recreated by later cycles
+PASS expired booking cannot be confirmed between timer cycles
+PASS a pending booking before its deadline can still be confirmed
+PASS real database write failure is recovered on the next cycle
+PASS retry after a completed slot write keeps one availability
+PASS unfinished release blocks booking, confirmation, updates, moves and deletion until recovery completes
+PASS background worker releases a newly expired booking without HTTP traffic
+PASS all 10 MongoDB integration checks

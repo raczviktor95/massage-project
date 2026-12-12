@@ -1,0 +1,18 @@
+[
+  {
+    "imageID": "docker.io/library/import-2026-12-11@sha256:e6b0c2c1b54831d809adf03134139e5401ed099812b4ca94a75780bf62333047",
+    "image": "massage-backend:local-20261211-r1",
+    "claimUID": "451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "namespace": "staging",
+    "volume": "pvc-451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "readyStatus": 200
+  },
+  {
+    "imageID": "docker.io/library/import-2026-12-11@sha256:fe473067a4cb4c2a6b559533f2ff925507f0f1924db0a691c03794bc24730257",
+    "image": "massage-backend:local-20261210-r3",
+    "claimUID": "4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "namespace": "production-like",
+    "volume": "pvc-4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "readyStatus": 200
+  }
+]

@@ -1,0 +1,78 @@
+rule_files: [/etc/prometheus/rules.yml]
+evaluation_interval: 5s
+tests:
+  - name: healthy and fast
+    interval: 5s
+    input_series:
+      - series: 'probe_success{job="api-readiness",environment="staging"}'
+        values: '1x8'
+      - series: 'probe_duration_seconds{job="api-readiness",environment="staging"}'
+        values: '0.1x8'
+      - series: 'up{job="api-readiness",environment="staging"}'
+        values: '1x8'
+    promql_expr_test:
+      - expr: massage:availability_ratio_30m
+        eval_time: 30s
+        exp_samples:
+          - labels: 'massage:availability_ratio_30m{job="api-readiness",environment="staging"}'
+            value: 1
+      - expr: massage:fast_probe_ratio_30m
+        eval_time: 30s
+        exp_samples:
+          - labels: 'massage:fast_probe_ratio_30m{job="api-readiness",environment="staging"}'
+            value: 1
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: MassageApiUnavailable
+        exp_alerts: []
+  - name: slow success does not meet latency SLO
+    interval: 5s
+    input_series:
+      - series: 'probe_success{job="api-readiness",environment="staging"}'
+        values: '1x8'
+      - series: 'probe_duration_seconds{job="api-readiness",environment="staging"}'
+        values: '0.8x8'
+    promql_expr_test:
+      - expr: massage:availability_ratio_30m
+        eval_time: 30s
+        exp_samples:
+          - labels: 'massage:availability_ratio_30m{job="api-readiness",environment="staging"}'
+            value: 1
+      - expr: massage:fast_probe_ratio_30m
+        eval_time: 30s
+        exp_samples:
+          - labels: 'massage:fast_probe_ratio_30m{job="api-readiness",environment="staging"}'
+            value: 0
+  - name: fast failures are not good probes
+    interval: 5s
+    input_series:
+      - series: 'probe_success{job="api-readiness",environment="staging"}'
+        values: '0x8'
+      - series: 'probe_duration_seconds{job="api-readiness",environment="staging"}'
+        values: '0.01x8'
+    promql_expr_test:
+      - expr: massage:fast_probe_ratio_30m
+        eval_time: 30s
+        exp_samples:
+          - labels: 'massage:fast_probe_ratio_30m{job="api-readiness",environment="staging"}'
+            value: 0
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: MassageApiUnavailable
+        exp_alerts:
+          - exp_labels: { job: api-readiness, environment: staging, severity: warning }
+            exp_annotations:
+              summary: 'A(z) staging readiness útvonal nem működik.'
+              description: 'Ellenőrizd a frontend, API és adatbázis podokat; használd a megfigyelhetőségi runbookot.'
+  - name: exporter scrape failure is visible
+    interval: 5s
+    input_series:
+      - series: 'up{job="api-readiness",environment="staging"}'
+        values: '0x8'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: MassageMonitoringTargetMissing
+        exp_alerts:
+          - exp_labels: { job: api-readiness, environment: staging, severity: warning }
+            exp_annotations:
+              summary: 'A(z) staging próbamérés nem gyűjthető.'

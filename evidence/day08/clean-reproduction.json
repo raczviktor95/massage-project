@@ -1,0 +1,20 @@
+{
+  "startedUtc": "2026-12-12T18:30:49.5041967Z",
+  "baseCommit": "abb74bc5b744c5c8461e2a4f31ddccc30bbbada3",
+  "proposedSourceTree": "e26669188df2205075bc065788a3ca9d0c646208",
+  "initialLocalStateAbsent": true,
+  "excludedUnrelatedEdits": [
+    "backend/Services/AdminMasseurService.cs",
+    "frontend/src/app/features/auth/auth.scss",
+    "frontend/src/app/features/auth/login/login.component.html"
+  ],
+  "dotnet": "10.0.402",
+  "powershell": "7.7.0",
+  "compose": "5.0.0-desktop.1",
+  "scope": "clean source export and fresh isolated Compose volume; existing host tools and Docker/NuGet caches may be reused",
+  "composeProject": "massage-check-0dbce9e64e1d4af1890376bc0cc8fe41",
+  "composeContainersRemoved": true,
+  "frontendReadiness": "ready",
+  "passed": true,
+  "finishedUtc": "2026-12-12T18:31:59.4552112Z"
+}

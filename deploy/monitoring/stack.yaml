@@ -1,0 +1,162 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-data
+  namespace: monitoring
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: prometheus, namespace: monitoring }
+spec:
+  selector: { app: prometheus }
+  ports: [{ port: 9090, targetPort: 9090 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: blackbox, namespace: monitoring }
+spec:
+  selector: { app: blackbox }
+  ports: [{ port: 9115, targetPort: 9115 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: grafana, namespace: monitoring }
+spec:
+  selector: { app: grafana }
+  ports: [{ port: 3000, targetPort: 3000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: prometheus, namespace: monitoring }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: prometheus }
+  template:
+    metadata:
+      labels: { app: prometheus }
+      annotations: { config-checksum: '__CONFIG_SHA256__' }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534 }
+      containers:
+        - name: prometheus
+          image: __PROMETHEUS_IMAGE__
+          args: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/data, --storage.tsdb.retention.time=7d, --storage.tsdb.retention.size=1GB]
+          ports: [{ containerPort: 9090 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 9090 }
+          volumeMounts:
+            - { name: config, mountPath: /etc/prometheus, readOnly: true }
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: config
+          configMap: { name: prometheus-config }
+        - name: data
+          persistentVolumeClaim: { claimName: prometheus-data }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: blackbox, namespace: monitoring }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: blackbox }
+  template:
+    metadata:
+      labels: { app: blackbox }
+      annotations: { config-checksum: '__CONFIG_SHA256__' }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 65534 }
+      containers:
+        - name: blackbox
+          image: __BLACKBOX_IMAGE__
+          args: [--config.file=/etc/blackbox/blackbox.yml]
+          ports: [{ containerPort: 9115 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+          readinessProbe:
+            tcpSocket: { port: 9115 }
+          volumeMounts:
+            - { name: config, mountPath: /etc/blackbox, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: blackbox-config }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: grafana, namespace: monitoring }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: grafana }
+  template:
+    metadata:
+      labels: { app: grafana }
+      annotations: { config-checksum: '__CONFIG_SHA256__' }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 472, fsGroup: 472 }
+      containers:
+        - name: grafana
+          image: __GRAFANA_IMAGE__
+          env:
+            - { name: GF_AUTH_ANONYMOUS_ENABLED, value: 'true' }
+            - { name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Viewer }
+            - { name: GF_AUTH_DISABLE_LOGIN_FORM, value: 'true' }
+            - { name: GF_AUTH_BASIC_ENABLED, value: 'false' }
+            - { name: GF_USERS_ALLOW_SIGN_UP, value: 'false' }
+            - { name: GF_SECURITY_ADMIN_PASSWORD__FILE, value: /run/secrets/grafana/password }
+            - { name: GF_ANALYTICS_REPORTING_ENABLED, value: 'false' }
+            - { name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: 'false' }
+            - { name: GF_PATHS_LOGS, value: /tmp }
+          ports: [{ containerPort: 3000 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          startupProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+          volumeMounts:
+            - { name: provisioning, mountPath: /etc/grafana/provisioning/datasources/datasources.yaml, subPath: datasources.yaml, readOnly: true }
+            - { name: provisioning, mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml, subPath: dashboards.yaml, readOnly: true }
+            - { name: dashboard, mountPath: /etc/grafana/dashboards, readOnly: true }
+            - { name: admin, mountPath: /run/secrets/grafana, readOnly: true }
+            - { name: data, mountPath: /var/lib/grafana }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: provisioning
+          configMap: { name: grafana-provisioning }
+        - name: dashboard
+          configMap: { name: massage-dashboard }
+        - name: admin
+          secret: { secretName: grafana-admin }
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

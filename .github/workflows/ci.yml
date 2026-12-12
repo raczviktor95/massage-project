@@ -186,3 +186,54 @@ jobs:
           name: helm-environments
           path: evidence/ci/chart/*.yaml
           retention-days: 14
+
+  monitoring:
+    name: Monitoring rules and SLI fixtures
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate Prometheus configuration and SLI semantics
+        run: |
+          $lock = Get-Content deploy/monitoring/images.lock.json -Raw | ConvertFrom-Json -AsHashtable
+          $image = $lock['prom/prometheus:v3.17.0']
+          $folder = Join-Path $env:GITHUB_WORKSPACE 'deploy/monitoring'
+          New-Item evidence/ci/monitoring -ItemType Directory -Force | Out-Null
+          docker run --rm --entrypoint /bin/promtool -v "${folder}:/etc/prometheus:ro" $image check config /etc/prometheus/prometheus.yml |
+            Tee-Object evidence/ci/monitoring/config.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          docker run --rm --entrypoint /bin/promtool -v "${folder}:/etc/prometheus:ro" $image test rules /etc/prometheus/rules.test.yml |
+            Tee-Object evidence/ci/monitoring/rules.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monitoring-rules
+          path: evidence/ci/monitoring/*.txt
+          retention-days: 14
+
+  secrets:
+    name: Repository secret detection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: ./scripts/Test-RepositorySecrets.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: secret-scan-summary
+          path: evidence/ci/secrets/*summary.json
+          retention-days: 14

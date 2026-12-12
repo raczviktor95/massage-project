@@ -1,3 +1,5 @@
+> Ez az alkalmazás korábbi funkcionális dokumentációja. Az aktuális verziók, indítási parancsok és DevOps-ellenőrzések a [README-ben](../README.md) szerepelnek.
+
 # Szoftveres dokumentacio
 
 ## Projekt celja

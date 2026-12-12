@@ -1,0 +1,16 @@
+{
+  "scripts/Initialize-Monitoring.ps1": "6eb508647c6a2c01206978a2c902768d8615a5044847697f02bf18d6c7b05668",
+  "scripts/Start-MonitoringAccess.ps1": "db4b19aa3052131d8c5459345e44a28c9505bafc8e8bd42cea00101a65eebb9f",
+  "scripts/Stop-MonitoringAccess.ps1": "4ebc1b83c51e4cb4e5482ed96c4c689f8aa9ae78bcf504d2dc7001f490003cff",
+  "scripts/Test-Monitoring.ps1": "738317f30177a1d0e3d5ef3752fcc1765391a0bc37616bbd36ed220e8c8810bf",
+  ".github/workflows/ci.yml": "2046427da6710bf91d3a5de196700d02825349a610d1a86cfc49ac324141d0ff",
+  "deploy/monitoring/blackbox.yml": "6a198337250f0331ade98d44ea025f6c419d95554abda703e83a4348d052497d",
+  "deploy/monitoring/dashboard.json": "bc9f2add0f91e298255011841918f1473e36c487524fd1bb927ea4848df65642",
+  "deploy/monitoring/dashboards.yaml": "018a11509a0d51ce17f191e29bb0983665c35bb51b5fc39f730fd7db16532fad",
+  "deploy/monitoring/datasources.yaml": "74cebb9102065bd5ea729181ee0f82216163c9d34bc6507852b00de89f4678c9",
+  "deploy/monitoring/images.lock.json": "a0f7ab12fdfd609a3928849de85a4cef962d7dbc6709f29c55609fbc5174e31b",
+  "deploy/monitoring/prometheus.yml": "71d5005cf01c802edbfd38cfbad6a6936844efce3970ea0747cdc7844b7f5360",
+  "deploy/monitoring/rules.test.yml": "882664bea62c164ceb52521119f3f6fe9eceb23d7fd3f6ff56d656041ab1d21c",
+  "deploy/monitoring/rules.yml": "480fb5aeaa7cd78a124dd38449dc450b046d4fc3c6ec5ae3e06741174595b21f",
+  "deploy/monitoring/stack.yaml": "046cdb28a23e2f238492105fe4b47778c68b06b258a3569d9f61bc9459e47cbc"
+}

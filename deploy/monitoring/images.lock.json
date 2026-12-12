@@ -1,0 +1,5 @@
+{
+  "prom/prometheus:v3.17.0": "prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
+  "prom/blackbox-exporter:v0.30.0": "prom/blackbox-exporter@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e",
+  "grafana/grafana:13.4.0": "grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+}

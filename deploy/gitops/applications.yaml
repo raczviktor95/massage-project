@@ -1,0 +1,69 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: massage
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/raczviktor95/massage-project.git
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: staging }
+    - { server: https://kubernetes.default.svc, namespace: production-like }
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: apps, kind: Deployment }
+    - { group: apps, kind: StatefulSet }
+    - { group: '', kind: Service }
+    - { group: '', kind: ConfigMap }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: massage-staging
+  namespace: argocd
+spec:
+  project: massage
+  source:
+    repoURL: https://github.com/raczviktor95/massage-project.git
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      releaseName: massage
+      valueFiles: [values-staging.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 3
+      backoff: { duration: 5s, factor: 2, maxDuration: 1m }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: massage-production-like
+  namespace: argocd
+spec:
+  project: massage
+  source:
+    repoURL: https://github.com/raczviktor95/massage-project.git
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      releaseName: massage
+      valueFiles: [values-production-like.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production-like
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 3
+      backoff: { duration: 5s, factor: 2, maxDuration: 1m }

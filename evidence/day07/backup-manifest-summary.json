@@ -1,0 +1,80 @@
+{
+  "collections": [
+    {
+      "name": "applicationsettings",
+      "documents": 1,
+      "dataSha256": "a2bd5b8348a9844a659beeb453659106685e7466bcc8bfdc1b5cbd9c60fd0a78",
+      "indexesSha256": "6c2a05e3c465ac39b853e474d573d1a3987f8b1af14485d0ef68aa10a6a811ff",
+      "optionsSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "appointment",
+      "documents": 8,
+      "dataSha256": "56c2f49f2dedf3904d10f0085fae2919a0098300e99781839a7bc7b5d941f675",
+      "indexesSha256": "8cf41f378b4471c77c2709699ae16eb384f647459707e37a3278e1f242db92bb",
+      "optionsSha256": "1a78bd69912e513c01ea21dff23912dad7a0eb26afc5582ec8223f719b1d273c"
+    },
+    {
+      "name": "articles",
+      "documents": 4,
+      "dataSha256": "23c1017c2d3229156f32a6a1eb12339e8ccbef5044c4fcfceccad1bb58cd54c6",
+      "indexesSha256": "8fae097197d64ce2379cd1afd539a2d3208436bd9c592cbfc52c01c67d83a489",
+      "optionsSha256": "4a37fd04a0812d6843260648643ebe4512dc10ca66e2ae00c6d058ea135cb5ea"
+    },
+    {
+      "name": "availability",
+      "documents": 9,
+      "dataSha256": "8d8e312f321aa6175650a89a2a40889d3fe299041bf9d0f048d68f0936acfb4d",
+      "indexesSha256": "378e073f35ee0a6445e7f3e4bca083a218f5d290a8fe0edb730498ba12273084",
+      "optionsSha256": "c7bea3347526d12300cdee0ae2e9cfae2dd231a7aca099dc833822c827e894c7"
+    },
+    {
+      "name": "customers",
+      "documents": 1002,
+      "dataSha256": "4863136e344d6f0c0548cb777487cef1e272bf27b88d6c4fef805961f096e2f8",
+      "indexesSha256": "e569472c96fd28b9dfc3f3c8d33c55185ac5e359a6a68102968d62627529f3e6",
+      "optionsSha256": "4def30effb3471d6a1c34e644c6948f295f5347c173f2cde865336e2fd81c4b8"
+    },
+    {
+      "name": "massagetypes",
+      "documents": 6,
+      "dataSha256": "d4322e534b50bd8cd377a148933a71b08c9f45756276dbf0083eed5acc5e8d7f",
+      "indexesSha256": "e5c08c07cf8676c8b11fce200ce7626faf684031b7a4fa7379f1bb1a724992e8",
+      "optionsSha256": "61f449207d35e70071f0f98e1c96f1efaa5b92f9d7dd5b24ac9550bbfc0f2e2e"
+    },
+    {
+      "name": "masseur",
+      "documents": 1,
+      "dataSha256": "c6eb877d08683a8a9be62326b9dc85190230a8c7094c7f01ceeeb7acdafb6384",
+      "indexesSha256": "561cae69950ede98b7bbd6866e9911768977d4d32bc8d147ba79cce6622547ed",
+      "optionsSha256": "8f3a63c7818b57d8117fd670c6aa69ee118576482fcdafa737a2c43f9bc24799"
+    },
+    {
+      "name": "masseurreviews",
+      "documents": 1002,
+      "dataSha256": "1c53a1af2a85deb0ce9ccd4a22c945d8c34128e0953bcc090620a22b607cf64f",
+      "indexesSha256": "62313667661ee1d7184313d93df44634f4f78803f7ce043183712f38a9af3128",
+      "optionsSha256": "68eb44b8d83bb9313b133e4211a367d0365137c4d4bf43bc7ba8f2bb36077a86"
+    },
+    {
+      "name": "users",
+      "documents": 1004,
+      "dataSha256": "e45539da3a2c64075e033874badad982a23f28a1ae327b2462ca2f63ee1550db",
+      "indexesSha256": "432bc0b5b33b448ba58766fd24e80923afed5fbc0122ef4562b1ee3992a3beab",
+      "optionsSha256": "3ffdcebfecf3da763d3e70557dca7ef3ed03f9972bf48c61d61cd971dda78679"
+    }
+  ],
+  "completedUtc": "2026-12-12T18:21:08.7772496Z",
+  "databaseImage": "massage-database:local-20261211-r1",
+  "databaseImageID": "docker.io/library/import-2026-12-11@sha256:c02c377e47aee6e21e1878ac2f0aad09816551915fcd1049e4369e70fc65d4b2",
+  "checkpointUtc": "2026-12-12T18:21:01.1444306Z",
+  "apiImageID": "docker.io/library/import-2026-12-11@sha256:e6b0c2c1b54831d809adf03134139e5401ed099812b4ca94a75780bf62333047",
+  "database": "massage_project",
+  "apiImage": "massage-backend:local-20261211-r1",
+  "format": 1,
+  "writerPauseSeconds": 11.91,
+  "archiveSha256": "deafaa8c13f4f7c6135c0e55625db2c6a127a8f2a44a0827bbaa7e25e464db5f",
+  "sourceEnvironment": "staging",
+  "sourceClaimUID": "451af225-a3e9-42c1-9e9a-9c83edff29dc",
+  "verified": true
+}

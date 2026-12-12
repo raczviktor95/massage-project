@@ -39,7 +39,7 @@ A verzió a backend lefordított AssemblyInformationalVersion értékébe és az
 
 A telepítő az approved kiadási jegyzéket, a biztonsági kaput és a helyi image-ek tartalmi azonosságát is ellenőrzi. Ezután kind load segítségével a saját klaszterbe tölti az image-eket. Az imagePullPolicy Never beállítás helyi image-et követel meg. A namespace saját titka a .secrets/staging vagy .secrets/production-like mappában keletkezik, megőrződik a telepítések között, és Kubernetes Secretként kerül a podba.
 
-A kind konfiguráció, a Helm-chart és a környezetenkénti values fájlok Gitben vannak. A Helm tartalmazza a telepítések előzményeit és a rollback célrevízióját. Ez a helyi infrastruktúra deklaratív leírása. A Gitből végzett automatikus egyeztetés a következő GitOps-lépés.
+A kind konfiguráció, a Helm-chart és a környezetenkénti values fájlok Gitben vannak. A Helm tartalmazza a telepítések előzményeit és a rollback célrevízióját. Ez a helyi infrastruktúra deklaratív leírása. A Gitből végzett automatikus egyeztetés az elkészült [GitOps-lépésben](gitops.md) található. Az Argo CD átvétele után a közvetlen Helm-telepítő megáll, és a kiadást Git-módosítással kezelem.
 
 ## Ellenőrzés és adatok
 

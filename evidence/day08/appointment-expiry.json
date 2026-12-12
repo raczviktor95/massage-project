@@ -1,0 +1,18 @@
+{
+  "timeUtc": "2026-12-12T18:31:04.4219730Z",
+  "command": "pwsh -File scripts/Test-AppointmentExpiry.ps1",
+  "passed": true,
+  "dotnetSdk": "10.0.402",
+  "mongoImage": "mongo@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4",
+  "sourceHashes": {
+    "backend/Program.cs": "f1aaef017a9212d592b732dc0e434b004af8b5f31d8cf1af9c12dc23af837df3",
+    "backend/Models/Appointment.cs": "e0f67d61060c5b7b64c13d5f702416ef8829d213a869c19a830ac1610248af63",
+    "backend/Services/AppointmentService.cs": "0afad892715f60d74befa70c3979e10ed07386657237c10af946a39930101960",
+    "backend/Services/AppointmentExpiryProcessor.cs": "69fb2bd1c0d7ce9da38fad624e6c8d0e43edf70e7c820749aa1a7a34e4d1f749",
+    "backend/Services/AppointmentExpiryWorker.cs": "381fc3fe5df12da1624af4369bf089e9d853c35573cfa4951636fb16cb8454ae",
+    "backend/Settings/AppointmentExpirySettings.cs": "da9d5cd215483c21c47e6a7baf23292c624996fbd658bc106817c844f2068db1",
+    "tests/MassageProject.ExpiryTests/Program.cs": "4b95164dc991180161d202c730cf11b6e8276031114ea5e8d1c034defae1c827",
+    "tests/MassageProject.ExpiryTests/MassageProject.ExpiryTests.csproj": "770282f4f6a0fdeac8357abe009254d913779a1dc66c59700fb0706aee698d1b",
+    "scripts/Test-AppointmentExpiry.ps1": "7e937cff0c5b8f9f294d0bf7657bec9aac4de24574a054eab330b114bfd54dc2"
+  }
+}

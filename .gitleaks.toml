@@ -1,0 +1,20 @@
+title = "Massage project secret scanning"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Source-file SHA-256 evidence values, not credentials"
+condition = "AND"
+paths = ['''(?:^|/)evidence/day[0-9]+/(?:source-hashes|release|candidate-release)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(?:backend|frontend|scripts|tooling|deploy|tests)/[^"]+"\s*:\s*"[a-f0-9]{64}"[,]?\s*$''']
+
+[[rules.allowlists]]
+description = "Exact, published synthetic demo customer password hash"
+condition = "AND"
+paths = ['''(?:^|/)backend/Data/SeedData\.cs$''']
+regexTarget = "line"
+regexes = ['''^\s*private const string DemoCustomerPasswordHash = "v1\.100000\.AQIDBAUGBwgJCgsMDQ4PEA==\.BWKujij3nzns6q1fnMV1svxzDlpNvHsmCGDzbEDlCdU=";\s*$''']

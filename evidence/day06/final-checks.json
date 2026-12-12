@@ -1,0 +1,24 @@
+{
+  "powerShellSyntax": "PASS",
+  "checkedUtc": "2026-12-12T18:12:14.1693140Z",
+  "activeAlerts": 0,
+  "actionlint": "PASS",
+  "portForwardRestartAndRepeat": true,
+  "applications": [
+    {
+      "sync": "Synced",
+      "health": "Healthy",
+      "automated": true,
+      "name": "massage-staging"
+    },
+    {
+      "sync": "Synced",
+      "health": "Healthy",
+      "automated": true,
+      "name": "massage-production-like"
+    }
+  ],
+  "dashboardUid": "massage-readiness",
+  "dashboardPanels": 6,
+  "readinessLogLines": 188
+}

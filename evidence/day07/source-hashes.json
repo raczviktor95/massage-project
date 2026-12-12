@@ -1,0 +1,7 @@
+{
+  "scripts/Backup-Database.ps1": "84e86657762e576a4c44bf02a25c93745f3fbc6e91e6db11c84b08e4dd2f534d",
+  "scripts/Restore-Backup.ps1": "f163d9661377dcade9345eb1416cd43b1f8fbe7a87e397196257dd11c43cdc7a",
+  "scripts/Test-BackupRestore.ps1": "4de873b91af91d2eca97e6e93b25e39de201f892f9d2d3a9b8c2bf3eb0bc8ef6",
+  "tooling/Backup.ps1": "d24301cea77575a454e4ecc52e084fbb386ef50d6936fd31f081792eaf81feb3",
+  "tooling/database-snapshot.js": "8583d2d31c89fe9cf123aeb43bce9f99b313824534b9b7e3c763c85be00830e4"
+}

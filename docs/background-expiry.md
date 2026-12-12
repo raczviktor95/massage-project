@@ -47,6 +47,6 @@ A futtatás naplója és a vizsgált forrásfájlok SHA-256 lenyomata az `eviden
 
 Egyelőre egy API-példány és egy háttérfeldolgozó a támogatott felállás. Az egy folyamaton belüli párhuzamos feldolgozásokat zárolás sorosítja. Ez nem elosztott zárolás: több API-példányra skálázás előtt a feldolgozó kijelölését vagy az adatbázis-tranzakciókat külön meg kell oldani és tesztelni. A két gyűjtemény módosítása jelenleg nem egy közös MongoDB-tranzakció.
 
-Az integrációs tesztek a fenti lejárati folyamatot vizsgálják. Nem helyettesítik a teljes webes foglalási folyamat tesztjét, az adatbázismentés visszatöltését vagy a többpéldányos foglalás ütközéskezelésének vizsgálatát. Ezek a további DevOps-munka részei.
+Az integrációs tesztek a fenti lejárati folyamatot vizsgálják. Nem helyettesítik a teljes webes foglalási folyamat tesztjét, az adatbázismentés visszatöltését vagy a többpéldányos foglalás ütközéskezelésének vizsgálatát. A webes folyamatot a [Compose-próba](reproduction.md), a mentést a [visszatöltési próba](backup-and-recovery.md) egészíti ki; több API-példány továbbra sem támogatott.
 
 Az ASP.NET Core beépített háttérszolgáltatását választottam, mert ehhez az egy rendszeres feladathoz nem szükséges új üzenetsor és külön feldolgozó alkalmazás. Az alapokat a [Microsoft háttérszolgáltatás-dokumentációja](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services) és a [MongoDB atomikus írásokról szóló dokumentációja](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/) alapján ellenőriztem.

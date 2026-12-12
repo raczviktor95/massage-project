@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\backend\MassageProject.Api.csproj (in 525 ms).
+  Restored C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\tests\MassageProject.UnitTests\MassageProject.UnitTests.csproj (in 846 ms).
+  MassageProject.Api -> C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\backend\bin\Release\net8.0\MassageProject.Api.dll
+  MassageProject.UnitTests -> C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\tests\MassageProject.UnitTests\bin\Release\net8.0\MassageProject.UnitTests.dll
+Test run for C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\tests\MassageProject.UnitTests\bin\Release\net8.0\MassageProject.UnitTests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\raczv\Desktop\susu\git\massage-project\.local\reproduction-28f330c04a034e668b65ba0920438293\checkout\evidence\ci\reproduction\unit\raczv_DESKTOP-U86S9O5_2026-12-12_19_30_56_net8.0.trx
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 80 ms - MassageProject.UnitTests.dll (net8.0)

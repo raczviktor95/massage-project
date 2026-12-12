@@ -1,0 +1,285 @@
+{
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "tags": [
+    "massage",
+    "devops",
+    "synthetic"
+  ],
+  "uid": "massage-readiness",
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "Readiness most (1 = működik)",
+      "gridPos": {
+        "x": 0,
+        "y": 0.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 1,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "probe_success{job=\"api-readiness\"}",
+          "refId": "A"
+        }
+      ],
+      "id": 1
+    },
+    {
+      "title": "Rendelkezésre állás – 30 perc (SLO ≥ 99%)",
+      "gridPos": {
+        "x": 12,
+        "y": 0.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 0.99,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "massage:availability_ratio_30m",
+          "refId": "A"
+        }
+      ],
+      "id": 2
+    },
+    {
+      "title": "Sikeres és 500 ms alatti próba – 30 perc (SLO ≥ 95%)",
+      "gridPos": {
+        "x": 0,
+        "y": 8.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 0.95,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "massage:fast_probe_ratio_30m",
+          "refId": "A"
+        }
+      ],
+      "id": 3
+    },
+    {
+      "title": "Readiness próbakérések ideje",
+      "gridPos": {
+        "x": 12,
+        "y": 8.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "probe_duration_seconds{job=\"api-readiness\"}",
+          "refId": "A"
+        }
+      ],
+      "id": 4
+    },
+    {
+      "title": "Readiness sikeressége időben",
+      "gridPos": {
+        "x": 0,
+        "y": 16.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "max": 1,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "probe_success{job=\"api-readiness\"}",
+          "refId": "A"
+        }
+      ],
+      "id": 5
+    },
+    {
+      "title": "Riasztások (0 = nincs aktív)",
+      "gridPos": {
+        "x": 12,
+        "y": 16.0,
+        "h": 8,
+        "w": 12
+      },
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "massage-prometheus"
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "legendFormat": "{{environment}} {{alertstate}}",
+          "expr": "sum by (environment, alertstate) (ALERTS{alertname=~\"Massage.*\"}) or on(environment) (0 * probe_success{job=\"api-readiness\"})",
+          "refId": "A"
+        }
+      ],
+      "id": 6
+    }
+  ],
+  "title": "Massage – readiness és helyreállítás",
+  "description": "Szintetikus mérés 5 másodpercenként. A 30 perces SLI a rendelkezésre álló mintákból számol; nem üzleti kérések aránya.",
+  "refresh": "5s",
+  "version": 1
+}

@@ -1,0 +1,413 @@
+Local signing key is ready.
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.01kB 0.0s done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 365B 0.0s done
+#2 DONE 0.0s
+
+#3 [database internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.24kB 0.0s done
+#3 DONE 0.0s
+
+#4 [backend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 738B 0.0s done
+#4 DONE 0.0s
+
+#5 [database internal] load metadata for docker.io/library/mongo:8.0
+#5 DONE 0.0s
+
+#6 [frontend internal] load metadata for docker.io/library/node:24.15.0
+#6 ...
+
+#7 [backend internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#7 DONE 0.2s
+
+#8 [backend internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#8 DONE 0.3s
+
+#9 [backend internal] load .dockerignore
+#9 transferring context: 83B done
+#9 DONE 0.0s
+
+#10 [backend build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#10 DONE 0.0s
+
+#11 [backend final 1/4] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#11 DONE 0.0s
+
+#12 [backend internal] load build context
+#12 transferring context: 675.05kB 0.2s done
+#12 DONE 0.2s
+
+#13 [backend build 2/6] WORKDIR /src
+#13 CACHED
+
+#14 [backend build 3/6] COPY [MassageProject.Api.csproj, ./]
+#14 DONE 0.0s
+
+#15 [backend build 4/6] RUN dotnet restore "MassageProject.Api.csproj"
+#15 ...
+
+#16 [database internal] load metadata for docker.io/library/golang:1.27.3
+#16 DONE 1.0s
+
+#6 [frontend internal] load metadata for docker.io/library/node:24.15.0
+#6 DONE 1.0s
+
+#17 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#17 DONE 1.0s
+
+#18 [database internal] load .dockerignore
+#18 transferring context: 54B done
+#18 DONE 0.0s
+
+#19 [frontend internal] load .dockerignore
+#19 transferring context: 121B done
+#19 DONE 0.0s
+
+#20 [database tools-build 1/4] FROM docker.io/library/golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e
+#20 DONE 0.0s
+
+#21 [frontend yaml-build 1/2] FROM docker.io/library/node:24.15.0@sha256:f22d6a1f082c02f292e86929b5b0442ac2e5eaf438a5dea9b1566601c3e05940
+#21 DONE 0.0s
+
+#22 [database stage-2 1/7] FROM docker.io/library/mongo:8.0
+#22 DONE 0.0s
+
+#23 [frontend stage-1 1/4] FROM docker.io/library/nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+#23 DONE 0.0s
+
+#24 [database internal] load build context
+#24 transferring context: 21.98kB 0.0s done
+#24 DONE 0.0s
+
+#25 [database stage-2 4/7] COPY --from=tools-build /tools/gosu /usr/local/bin/gosu
+#25 CACHED
+
+#26 [database yaml-build 2/2] RUN npm install --prefix /opt/fixed --ignore-scripts js-yaml@3.15.2
+#26 CACHED
+
+#27 [database tools-build 2/4] WORKDIR /src
+#27 CACHED
+
+#28 [database tools-build 3/4] RUN git clone https://github.com/mongodb/mongo-tools.git tools  && cd tools && git checkout 4720c1144fc36b0959a30c2dc8a22eb88435f11e  && go get golang.org/x/net@v0.62.0  && mkdir /tools  && for tool in bsondump mongodump mongoexport mongofiles mongoimport mongorestore mongostat mongotop; do       CGO_ENABLED=0 go build -mod=mod -o "/tools/$tool" "./$tool/main";     done
+#28 CACHED
+
+#29 [database stage-2 2/7] RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+#29 CACHED
+
+#30 [database stage-2 3/7] COPY --from=tools-build /tools/bsondump /tools/mongodump /tools/mongoexport /tools/mongofiles /tools/mongoimport /tools/mongorestore /tools/mongostat /tools/mongotop /usr/bin/
+#30 CACHED
+
+#31 [database tools-build 4/4] RUN git clone https://github.com/tianon/gosu.git /src/gosu  && cd /src/gosu && git checkout 6456aaa0f3c854d199d0f037f068eb97515b7513  && CGO_ENABLED=0 go build -o /tools/gosu .
+#31 CACHED
+
+#32 [database stage-2 5/7] COPY --from=yaml-build /opt/fixed/node_modules/ /opt/
+#32 CACHED
+
+#33 [database stage-2 6/7] COPY init.js /docker-entrypoint-initdb.d/init.js
+#33 DONE 0.0s
+
+#34 [database stage-2 7/7] COPY seed-test-data.js /docker-entrypoint-initdb.d/seed-test-data.js
+#34 DONE 0.0s
+
+#35 [frontend internal] load build context
+#35 ...
+
+#36 [database] exporting to image
+#36 exporting layers 0.0s done
+#36 writing image sha256:605bb98906f77cb3d9e27c46740fa01806d7bf012017529dddfc774305358179 done
+#36 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-mongo done
+#36 DONE 0.1s
+
+#35 [frontend internal] load build context
+#35 transferring context: 2.75MB 0.3s done
+#35 DONE 0.3s
+
+#37 [database] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#38 [frontend build 3/6] COPY package*.json ./
+#38 CACHED
+
+#39 [frontend build 2/6] WORKDIR /app
+#39 CACHED
+
+#40 [frontend build 4/6] RUN npm ci
+#40 CACHED
+
+#41 [frontend build 5/6] COPY . .
+#41 DONE 0.1s
+
+#15 [backend build 4/6] RUN dotnet restore "MassageProject.Api.csproj"
+#15 1.207   Determining projects to restore...
+#15 5.652   Restored /src/MassageProject.Api.csproj (in 4.16 sec).
+#15 DONE 5.8s
+
+#42 [frontend build 6/6] RUN npm run build
+#42 0.405 
+#42 0.405 > massage-frontend@0.1.0 build
+#42 0.405 > ng build
+#42 0.405 
+#42 1.059 ❯ Building...
+#42 ...
+
+#43 [backend build 5/6] COPY . .
+#43 DONE 0.0s
+
+#44 [backend build 6/6] RUN dotnet publish "MassageProject.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:InformationalVersion=development
+#44 1.407   Determining projects to restore...
+#44 2.971   All projects are up-to-date for restore.
+#44 ...
+
+#42 [frontend build 6/6] RUN npm run build
+#42 9.229 ✔ Building...
+#42 9.230 Initial chunk files   | Names         |  Raw size | Estimated transfer size
+#42 9.230 main-QAQZBN4R.js      | main          | 953.82 kB |               198.56 kB
+#42 9.230 styles-XTQB3WHF.css   | styles        | 338.74 kB |                31.34 kB
+#42 9.230 polyfills-EZ4WMEN6.js | polyfills     |  36.59 kB |                11.88 kB
+#42 9.230 
+#42 9.230                       | Initial total |   1.33 MB |               241.79 kB
+#42 9.230 
+#42 9.230 Application bundle generation complete. [8.191 seconds] - 2026-12-12T18:31:17.109Z
+#42 9.230 
+#42 9.231 ▲ [WARNING] NG8113: NgIf is not used within the template of AdminSettingsComponent [plugin angular-compiler]
+#42 9.231 
+#42 9.231     /app/src/app/features/admin/settings/admin-settings.component.ts:15:12:
+#42 9.231       15 │   imports: [NgIf, ReactiveFormsModule, MatButtonModule, MatCardMod...
+#42 9.231          ╵             ~~~~
+#42 9.231 
+#42 9.231 
+#42 9.231 ▲ [WARNING] bundle initial exceeded maximum budget. Budget 1.20 MB was not met by 129.14 kB with a total of 1.33 MB.
+#42 9.231 
+#42 9.231 
+#42 9.235 Output location: /app/dist/massage-frontend
+#42 9.235 
+#42 DONE 9.5s
+
+#45 [frontend stage-1 2/4] RUN apk upgrade --no-cache
+#45 CACHED
+
+#46 [frontend stage-1 3/4] COPY --from=build /app/dist/massage-frontend/browser /usr/share/nginx/html
+#46 DONE 0.0s
+
+#47 [frontend stage-1 4/4] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#47 DONE 0.0s
+
+#48 [frontend] exporting to image
+#48 exporting layers 0.0s done
+#48 writing image sha256:a9e0b8a6bbd8f2f295edb34123e52f260f47a74530e4552b7e6d460536165985 done
+#48 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-frontend done
+#48 DONE 0.1s
+
+#49 [frontend] resolving provenance for metadata file
+#49 DONE 0.0s
+
+#44 [backend build 6/6] RUN dotnet publish "MassageProject.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:InformationalVersion=development
+#44 5.546   MassageProject.Api -> /src/bin/Release/net8.0/MassageProject.Api.dll
+#44 5.588   MassageProject.Api -> /app/publish/
+#44 DONE 5.7s
+
+#50 [backend final 2/4] RUN apk upgrade --no-cache && apk add --no-cache icu-libs tzdata
+#50 CACHED
+
+#51 [backend final 3/4] WORKDIR /app
+#51 CACHED
+
+#52 [backend final 4/4] COPY --from=build /app/publish .
+#52 DONE 0.1s
+
+#53 [backend] exporting to image
+#53 exporting layers 0.0s done
+#53 writing image sha256:c920a7e10aa5e81d1f2661362b931cbf7b544407fd4b1b2928501fd5024e76aa done
+#53 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-backend done
+#53 DONE 0.0s
+
+#54 [backend] resolving provenance for metadata file
+#54 DONE 0.0s
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.01kB done
+#1 DONE 0.0s
+
+#2 [database internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.24kB done
+#2 DONE 0.0s
+
+#3 [database internal] load metadata for docker.io/library/mongo:8.0
+#3 DONE 0.0s
+
+#4 [backend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 738B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load build definition from Dockerfile
+#5 transferring dockerfile: 365B done
+#5 DONE 0.0s
+
+#6 [backend internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#6 DONE 0.1s
+
+#7 [frontend internal] load metadata for docker.io/library/node:24.15.0
+#7 ...
+
+#8 [backend internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#8 DONE 0.2s
+
+#9 [backend internal] load .dockerignore
+#9 transferring context: 83B done
+#9 DONE 0.0s
+
+#10 [backend build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#10 DONE 0.0s
+
+#11 [backend final 1/4] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#11 DONE 0.0s
+
+#12 [backend internal] load build context
+#12 transferring context: 4.71kB done
+#12 DONE 0.0s
+
+#13 [backend build 6/6] RUN dotnet publish "MassageProject.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:InformationalVersion=development
+#13 CACHED
+
+#14 [backend build 5/6] COPY . .
+#14 CACHED
+
+#15 [backend build 3/6] COPY [MassageProject.Api.csproj, ./]
+#15 CACHED
+
+#16 [backend final 2/4] RUN apk upgrade --no-cache && apk add --no-cache icu-libs tzdata
+#16 CACHED
+
+#17 [backend build 4/6] RUN dotnet restore "MassageProject.Api.csproj"
+#17 CACHED
+
+#18 [backend final 3/4] WORKDIR /app
+#18 CACHED
+
+#19 [backend build 2/6] WORKDIR /src
+#19 CACHED
+
+#20 [backend final 4/4] COPY --from=build /app/publish .
+#20 CACHED
+
+#21 [backend] exporting to image
+#21 exporting layers done
+#21 writing image sha256:c920a7e10aa5e81d1f2661362b931cbf7b544407fd4b1b2928501fd5024e76aa done
+#21 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-backend done
+#21 DONE 0.0s
+
+#22 [backend] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [database internal] load metadata for docker.io/library/golang:1.27.3
+#23 DONE 0.3s
+
+#24 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#24 DONE 0.3s
+
+#7 [frontend internal] load metadata for docker.io/library/node:24.15.0
+#7 DONE 0.3s
+
+#25 [database internal] load .dockerignore
+#25 transferring context: 54B done
+#25 DONE 0.0s
+
+#26 [frontend internal] load .dockerignore
+#26 transferring context: 121B done
+#26 DONE 0.0s
+
+#27 [database tools-build 1/4] FROM docker.io/library/golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e
+#27 DONE 0.0s
+
+#28 [frontend yaml-build 1/2] FROM docker.io/library/node:24.15.0@sha256:f22d6a1f082c02f292e86929b5b0442ac2e5eaf438a5dea9b1566601c3e05940
+#28 DONE 0.0s
+
+#29 [database stage-2 1/7] FROM docker.io/library/mongo:8.0
+#29 DONE 0.0s
+
+#30 [frontend stage-1 1/4] FROM docker.io/library/nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+#30 DONE 0.0s
+
+#31 [database internal] load build context
+#31 transferring context: 66B done
+#31 DONE 0.0s
+
+#32 [database tools-build 2/4] WORKDIR /src
+#32 CACHED
+
+#33 [database tools-build 4/4] RUN git clone https://github.com/tianon/gosu.git /src/gosu  && cd /src/gosu && git checkout 6456aaa0f3c854d199d0f037f068eb97515b7513  && CGO_ENABLED=0 go build -o /tools/gosu .
+#33 CACHED
+
+#34 [database tools-build 3/4] RUN git clone https://github.com/mongodb/mongo-tools.git tools  && cd tools && git checkout 4720c1144fc36b0959a30c2dc8a22eb88435f11e  && go get golang.org/x/net@v0.62.0  && mkdir /tools  && for tool in bsondump mongodump mongoexport mongofiles mongoimport mongorestore mongostat mongotop; do       CGO_ENABLED=0 go build -mod=mod -o "/tools/$tool" "./$tool/main";     done
+#34 CACHED
+
+#35 [database stage-2 4/7] COPY --from=tools-build /tools/gosu /usr/local/bin/gosu
+#35 CACHED
+
+#36 [database stage-2 5/7] COPY --from=yaml-build /opt/fixed/node_modules/ /opt/
+#36 CACHED
+
+#37 [database stage-2 2/7] RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+#37 CACHED
+
+#38 [database yaml-build 2/2] RUN npm install --prefix /opt/fixed --ignore-scripts js-yaml@3.15.2
+#38 CACHED
+
+#39 [database stage-2 3/7] COPY --from=tools-build /tools/bsondump /tools/mongodump /tools/mongoexport /tools/mongofiles /tools/mongoimport /tools/mongorestore /tools/mongostat /tools/mongotop /usr/bin/
+#39 CACHED
+
+#40 [database stage-2 6/7] COPY init.js /docker-entrypoint-initdb.d/init.js
+#40 CACHED
+
+#41 [database stage-2 7/7] COPY seed-test-data.js /docker-entrypoint-initdb.d/seed-test-data.js
+#41 CACHED
+
+#42 [database] exporting to image
+#42 exporting layers done
+#42 writing image sha256:605bb98906f77cb3d9e27c46740fa01806d7bf012017529dddfc774305358179 done
+#42 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-mongo done
+#42 DONE 0.0s
+
+#43 [frontend internal] load build context
+#43 transferring context: 6.63kB 0.0s done
+#43 DONE 0.0s
+
+#44 [frontend build 2/6] WORKDIR /app
+#44 CACHED
+
+#45 [frontend build 6/6] RUN npm run build
+#45 CACHED
+
+#46 [frontend build 5/6] COPY . .
+#46 CACHED
+
+#47 [frontend build 4/6] RUN npm ci
+#47 CACHED
+
+#48 [frontend stage-1 3/4] COPY --from=build /app/dist/massage-frontend/browser /usr/share/nginx/html
+#48 CACHED
+
+#49 [frontend build 3/6] COPY package*.json ./
+#49 CACHED
+
+#50 [frontend stage-1 2/4] RUN apk upgrade --no-cache
+#50 CACHED
+
+#51 [frontend stage-1 4/4] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#51 CACHED
+
+#52 [frontend] exporting to image
+#52 exporting layers done
+#52 writing image sha256:a9e0b8a6bbd8f2f295edb34123e52f260f47a74530e4552b7e6d460536165985 done
+#52 naming to docker.io/library/massage-check-0dbce9e64e1d4af1890376bc0cc8fe41-frontend done
+#52 DONE 0.0s
+
+#53 [database] resolving provenance for metadata file
+#53 DONE 0.0s
+
+#54 [frontend] resolving provenance for metadata file
+#54 DONE 0.0s
+PASS clean startup, authenticated booking, outage, recovery and booking persistence

@@ -1,0 +1,30 @@
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules.yml
+  SUCCESS: 5 rules found
+
+Processing test file: /etc/prometheus/rules.test.yml
+  SUCCESS
+
+configmap/prometheus-config unchanged
+configmap/blackbox-config unchanged
+configmap/grafana-provisioning unchanged
+configmap/massage-dashboard configured
+secret/grafana-admin unchanged
+persistentvolumeclaim/prometheus-data unchanged
+service/prometheus unchanged
+service/blackbox unchanged
+service/grafana unchanged
+deployment.apps/prometheus configured
+deployment.apps/blackbox configured
+deployment.apps/grafana configured
+Waiting for deployment "blackbox" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "blackbox" rollout to finish: 1 old replicas are pending termination...
+deployment "blackbox" successfully rolled out
+deployment "prometheus" successfully rolled out
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+deployment "grafana" successfully rolled out
+PASS monitoring ready. Open local access with scripts/Start-MonitoringAccess.ps1

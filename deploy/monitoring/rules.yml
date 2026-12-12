@@ -1,0 +1,22 @@
+groups:
+  - name: massage-readiness
+    rules:
+      - record: massage:availability_ratio_30m
+        expr: avg_over_time(probe_success{job="api-readiness"}[30m])
+      - record: massage:good_probe
+        expr: probe_success{job="api-readiness"} * (probe_duration_seconds{job="api-readiness"} <= bool 0.5)
+      - record: massage:fast_probe_ratio_30m
+        expr: avg_over_time(massage:good_probe[30m])
+      - alert: MassageApiUnavailable
+        expr: probe_success{job="api-readiness"} == 0
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: 'A(z) {{ $labels.environment }} readiness útvonal nem működik.'
+          description: 'Ellenőrizd a frontend, API és adatbázis podokat; használd a megfigyelhetőségi runbookot.'
+      - alert: MassageMonitoringTargetMissing
+        expr: up{job="api-readiness"} == 0
+        for: 20s
+        labels: { severity: warning }
+        annotations:
+          summary: 'A(z) {{ $labels.environment }} próbamérés nem gyűjthető.'

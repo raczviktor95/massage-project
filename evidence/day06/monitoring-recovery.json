@@ -1,0 +1,133 @@
+{
+  "pvcUID": "451af225-a3e9-42c1-9e9a-9c83edff29dc",
+  "outageAlert": {
+    "labels": {
+      "alertname": "MassageApiUnavailable",
+      "environment": "staging",
+      "instance": "http://frontend.staging.svc.cluster.local/readyz",
+      "job": "api-readiness",
+      "severity": "warning"
+    },
+    "annotations": {
+      "description": "Ellenőrizd a frontend, API és adatbázis podokat; használd a megfigyelhetőségi runbookot.",
+      "summary": "A(z) staging readiness útvonal nem működik."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-12T18:05:18.171765135Z",
+    "value": "0e+00"
+  },
+  "gitOpsRestored": true,
+  "measurement": "synthetic readiness probes every 5s, not real user request metrics",
+  "normal": [
+    {
+      "metric": {
+        "__name__": "probe_success",
+        "environment": "staging",
+        "instance": "http://frontend.staging.svc.cluster.local/readyz",
+        "job": "api-readiness"
+      },
+      "value": [
+        1797098698.923,
+        "1"
+      ]
+    },
+    {
+      "metric": {
+        "__name__": "probe_success",
+        "environment": "production-like",
+        "instance": "http://frontend.production-like.svc.cluster.local/readyz",
+        "job": "api-readiness"
+      },
+      "value": [
+        1797098701.028,
+        "1"
+      ]
+    }
+  ],
+  "recoveredProbe": {
+    "metric": {
+      "__name__": "probe_success",
+      "environment": "staging",
+      "instance": "http://frontend.staging.svc.cluster.local/readyz",
+      "job": "api-readiness"
+    },
+    "value": [
+      1797098770.615,
+      "1"
+    ]
+  },
+  "dashboardPanels": 6,
+  "recoveredAlert": {
+    "state": "inactive"
+  },
+  "outageProbe": {
+    "metric": {
+      "__name__": "probe_success",
+      "environment": "staging",
+      "instance": "http://frontend.staging.svc.cluster.local/readyz",
+      "job": "api-readiness"
+    },
+    "value": [
+      1797098719.215,
+      "0"
+    ]
+  },
+  "startedUtc": "2026-12-12T18:05:13.2511090Z",
+  "booking": "6b1d8cd9a84292a0bac85759",
+  "passed": true,
+  "slis": {
+    "massage:fast_probe_ratio_30m": [
+      {
+        "metric": {
+          "__name__": "massage:fast_probe_ratio_30m",
+          "environment": "staging",
+          "instance": "http://frontend.staging.svc.cluster.local/readyz",
+          "job": "api-readiness"
+        },
+        "value": [
+          1797098778.748,
+          "0.7222222222222222"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "massage:fast_probe_ratio_30m",
+          "environment": "production-like",
+          "instance": "http://frontend.production-like.svc.cluster.local/readyz",
+          "job": "api-readiness"
+        },
+        "value": [
+          1797098778.748,
+          "1"
+        ]
+      }
+    ],
+    "massage:availability_ratio_30m": [
+      {
+        "metric": {
+          "__name__": "massage:availability_ratio_30m",
+          "environment": "staging",
+          "instance": "http://frontend.staging.svc.cluster.local/readyz",
+          "job": "api-readiness"
+        },
+        "value": [
+          1797098776.687,
+          "0.7222222222222222"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "massage:availability_ratio_30m",
+          "environment": "production-like",
+          "instance": "http://frontend.production-like.svc.cluster.local/readyz",
+          "job": "api-readiness"
+        },
+        "value": [
+          1797098776.687,
+          "1"
+        ]
+      }
+    ]
+  },
+  "finishedUtc": "2026-12-12T18:06:18.7128269Z"
+}

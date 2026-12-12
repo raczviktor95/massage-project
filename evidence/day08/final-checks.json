@@ -1,0 +1,23 @@
+{
+  "localLinksValidated": 29,
+  "runtimeInputFilesMatching": 179,
+  "actionlint": "PASS",
+  "originalIndexPreserved": true,
+  "applications": [
+    {
+      "automated": true,
+      "health": "Healthy",
+      "sync": "Synced",
+      "name": "massage-staging"
+    },
+    {
+      "automated": true,
+      "health": "Healthy",
+      "sync": "Synced",
+      "name": "massage-production-like"
+    }
+  ],
+  "powerShellSyntax": "PASS",
+  "checkedUtc": "2026-12-12T18:40:51.5991767Z",
+  "newCIJobsHostedRun": "pending push"
+}

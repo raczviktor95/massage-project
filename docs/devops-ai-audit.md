@@ -58,3 +58,35 @@ Az első node-image verzió nem volt publikálva. A kind hivatalos kiadási list
 A teszt külön kötetet, tokeneket és foglalásokat igazol a két környezetben. Stagingben a beépített új verzió és a pod tényleges image-azonosítója is változik. A szándékosan hibás production-like adatbáziscím miatt a kiadás nem válik kész állapotúvá. A rollback az eredeti image-et és ugyanazt a kötetet állítja vissza, a foglalások pedig megmaradnak. A végleges bizonyítékok az evidence/day04 mappában találhatók.
 
 A futtatásokat és módosításokat az AI végezte eszközökkel. A helyi klaszter és a namespace-ek működése a kubernetes-environments.md dokumentumban van leírva, a hálózati és adatmegőrzési korlátokkal együtt.
+
+## 2026. december 12. – GitOps és automatikus helyreállítás
+
+Az AI a meglévő Helm-chart elé Argo CD Core vezérlést készített. A nyilvános GitHub-repositoryt token nélkül olvassa. Az alkalmazásimage-ek továbbra is csak helyben készülnek és kerülnek a kind node-ra; registry-publikálás nincs. A hivatalos v3.6.6 telepítési fájl SHA-256 lenyomatát rögzítette, és telepítés előtt ellenőrizte.
+
+A javaslatot működő klaszteren ellenőrizte: külön tesztágon az alapverziót új verzióra váltotta, majd valódi Git-reverttel visszaállította. A verzióváltásoknál nem adott kézi sync parancsot; megvárta az új Git-revízió automatikus alkalmazását. A frontend kézzel 2-re állított példányszámát a selfHeal visszavitte a Gitben megadott 1-re. A teszt API-foglalással és mezőnkénti összehasonlítással vizsgálta az adatmegőrzést. A production-like kiadást nem módosította.
+
+A közvetlen Helm upgrade használatát GitOps alatt elutasítja a telepítő, mert két külön vezérlő egymás módosításait írná felül. A kiadás jóváhagyása és a helyi image-ek betöltése továbbra is kezelői lépés; nem állítom, hogy az Argo CD maga futtat biztonsági vizsgálatot vagy megvárja a GitHub CI-t. A döntések, az indítás és a korlátok a gitops.md fájlban, a futás bizonyítékai az evidence/day05 mappában találhatók. A módosításokat és futtatásokat az AI végezte eszközökkel.
+
+## 2026. december 12. – Readiness-mérések és riasztás
+
+Az AI a meglévő readiness végpont köré Prometheus, blackbox exporter és Grafana alapú mérést készített. A szintetikus próba a frontend, API és adatbázis közös útvonalát ellenőrzi. Nem állítom, hogy ezek valódi foglalási kérések metrikái. A hivatalos upstream image-eket digesttel rögzítette; az alkalmazásimage-ekhez és JWT-kulcsokhoz nem nyúlt.
+
+A PromQL-javaslatokat négy promtool esettel ellenőrizte: egészséges gyors válasz, lassú siker, gyors hiba és scrape-hiba. A valós staging-adatbázis-kiesésnél a riasztás firing lett, helyreállítás után inactive. Közben a másik környezet működött, és a mérések gyűjtése sem állt le. A teszt foglalásának hét mezője és a PVC megmaradt. A finally blokk az Argo automatikus vezérlését is visszaállította.
+
+A böngészőben ellenőrizte a dashboardot. Az ismételt porttovábbítás-indítás próbája hibát talált: a JSON-ból visszaolvasott időpontot a PowerShell dátummá alakította, ezért a szöveges összehasonlítás hibás volt. A javítás UTC időpontértékeket hasonlít össze. A saját folyamatok leállítását, újraindítását és ismételt indítását is ellenőrizte. A mérés határai, a naplózás és az újraindítás módja az observability.md fájlban, a bizonyítékok az evidence/day06 mappában szerepelnek. A munkát az AI végezte eszközökkel.
+
+## 2026. december 12. – Ellenőrzött mentés és visszatöltés
+
+Az AI mongodump/mongorestore alapú mentést és elkülönített visszatöltést készített. A futó írások melletti konzisztenciát nem tekintette bizonyítottnak, mert a labor MongoDB-je nem replica set. A javaslat ezért rövid API- és workerleállást, valamint dump előtti és utáni adat- és index-összehasonlítást használ. A finally blokk visszaállítja a GitOps-vezérlést és a forrás API-t.
+
+A javaslatot valódi archívummal ellenőrizte. A visszatöltés új namespace-ben és új PVC-n történt, az eredeti adatbázis felülírása nélkül. Minden gyűjtemény dokumentumszáma, adattartalma, indexdefiníciója és beállítása egyezett. A külön API-példányból lekért foglalás hét mezője is megmaradt. Egy elrontott archívummásolatot a script még erőforrás-létrehozás előtt elutasított.
+
+A teljes adatbázis-hash ellenőrzése az API indulása előtt történik, mert a meglévő demóseed induláskor módosít demóidőbélyegeket. A későbbi API-ellenőrzés konkrétan a mentett foglalásra vonatkozik. A bizonyíték csak hash-eket, darabszámokat és teszteredményt tartalmaz; adatarchívumot, JWT-kulcsot vagy tokent nem. A futtatásokat és módosításokat az AI végezte eszközökkel. A helyi tárolás, az RPO és a mért próbaidő korlátai a backup-and-recovery.md dokumentumban szerepelnek.
+
+## 2026. december 12. – Tiszta reprodukció és beadási áttekintés
+
+Az AI a kész DevOps-fájlokból külön Git-indexszel, helyi cache-ek és titkok nélküli forráspéldányt exportált. Az eredeti indexet és a három külön alkalmazásszerkesztést megőrizte. Ebből mind a 16 unit teszt, mind a tíz MongoDB-ellenőrzés, a friss volume-os HTTP-foglalás/helyreállítás és a függőségi kapu sikerült. A pontos forrásfa és hatókör az evidence/day08 eredményében szerepel; nem állítom, hogy új operációs rendszert vagy második kind-klasztert hozott létre.
+
+A README indítási leírását a jelenlegi CI-hoz és titokkezeléshez igazította. A Compose-portok csak loopbacken érhetők el, a Mongo Express külön tools profilt kapott, a frontend a kész API után indul. A frontend readiness JSON-tartalmát az automatizált próba ténylegesen ellenőrizte. Az architektúrát, négy folyamatot és a helyi IaC-döntéseket külön dokumentálta.
+
+A Gitleaks a kezdeti forrás- és historyvizsgálatban forráshasheket és egy pontos demóhash-t jelzett. A globális kivételre adott AI-javaslatot a pozitív kontroll elutasította: az teljes fájl kihagyását eredményezhette. A javítás szabályszintű, fájlhoz és sorformához kötött kivétel. Így a mesterséges kulcs ugyanabban a bizonyítékfájl-típusban továbbra is találat, a forrás és a history pedig nulla fennmaradó találatot adott. A generikus szabály és az alapdetektor többi szabálya megmaradt. A munkát és ellenőrzéseket az AI végezte eszközökkel.

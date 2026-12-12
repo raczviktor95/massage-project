@@ -62,6 +62,9 @@ try {
     $web = Endpoint frontend 80
     $evidence.frontend = AwaitStatus $web 200
     $evidence.readyBefore = AwaitStatus "$api/readyz" 200
+    $proxyReady = Invoke-RestMethod "$web/readyz"
+    if ($proxyReady.status -ne 'ready') { throw 'Frontend readiness must proxy the API JSON, not serve SPA HTML' }
+    $evidence.frontendReadiness = $proxyReady.status
     $masseur = Login 'masszor@example.com' 'Masszor123!'
     $guest = Login 'customer@example.com' 'Customer123!'
     $types = Invoke-RestMethod "$web/api/massage-types/mine" -Headers $masseur

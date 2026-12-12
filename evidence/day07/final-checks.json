@@ -1,0 +1,24 @@
+{
+  "remainingRecoveryNamespaces": 0,
+  "readiness": [
+    200,
+    200
+  ],
+  "checkedUtc": "2026-12-12T18:23:11.1092124Z",
+  "restoreTargetMet": true,
+  "applications": [
+    {
+      "health": "Healthy",
+      "sync": "Synced",
+      "name": "massage-staging",
+      "automated": true
+    },
+    {
+      "health": "Healthy",
+      "sync": "Synced",
+      "name": "massage-production-like",
+      "automated": true
+    }
+  ],
+  "powerShellSyntax": "PASS"
+}

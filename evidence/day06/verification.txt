@@ -1,0 +1,20 @@
+PASS six provisioned Grafana panels are readable without admin credentials
+PASS real database outage causes the readiness alert to fire
+PASS production-like remains available during the staging outage
+PASS failed readiness is measured while both scrape targets remain up
+PASS alert becomes inactive after database recovery
+PASS booking field retained: id
+PASS booking field retained: customerId
+PASS booking field retained: masseurId
+PASS booking field retained: massageTypeId
+PASS booking field retained: startTime
+PASS booking field retained: endTime
+PASS booking field retained: status
+PASS database restart retains the PVC
+PASS two environment series exist for massage:availability_ratio_30m
+PASS finite SLI in [0,1] for staging
+PASS finite SLI in [0,1] for production-like
+PASS two environment series exist for massage:fast_probe_ratio_30m
+PASS finite SLI in [0,1] for staging
+PASS finite SLI in [0,1] for production-like
+PASS dashboard, synthetic SLI, live firing/recovery and booking persistence

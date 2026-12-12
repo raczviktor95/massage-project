@@ -1,0 +1,49 @@
+{
+  "selfHeal": true,
+  "baselineRevision": "71e58d8ad8af52d0ddfad41227e8682cee45f5c6",
+  "beforeProduction": {
+    "claimUID": "4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "volume": "pvc-4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "image": "massage-backend:local-20261210-r3"
+  },
+  "booking": "6b1d8a350c10f7d7226c2b0a",
+  "automaticPromotion": true,
+  "validationBranch": "gitops-validation-20261212175317",
+  "beforeStaging": {
+    "claimUID": "451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "volume": "pvc-451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "image": "massage-backend:local-20261211-r1"
+  },
+  "applications": [
+    {
+      "name": "massage-staging",
+      "revision": "abb74bc5b744c5c8461e2a4f31ddccc30bbbada3",
+      "health": "Healthy",
+      "sync": "Synced",
+      "branch": "main"
+    },
+    {
+      "name": "massage-production-like",
+      "revision": "abb74bc5b744c5c8461e2a4f31ddccc30bbbada3",
+      "health": "Healthy",
+      "sync": "Synced",
+      "branch": "main"
+    }
+  ],
+  "passed": true,
+  "afterProduction": {
+    "claimUID": "4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "volume": "pvc-4f5e8273-a8c7-4fb1-8890-67152a1b88f2",
+    "image": "massage-backend:local-20261210-r3"
+  },
+  "gitRevert": true,
+  "source": "https://github.com/raczviktor95/massage-project.git",
+  "candidateRevision": "e7a8347becfc09b0be6433d211b9c81adc0b472b",
+  "rollbackRevision": "5f83b353d86eeb20382ba57717639ff919c9a94b",
+  "testedUtc": "2026-12-12T17:56:07.4749277Z",
+  "afterStaging": {
+    "claimUID": "451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "volume": "pvc-451af225-a3e9-42c1-9e9a-9c83edff29dc",
+    "image": "massage-backend:local-20261211-r1"
+  }
+}
